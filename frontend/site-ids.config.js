@@ -8,5 +8,5 @@ export const siteIds = {
     // Google AdSense yayıncı kimliği, örn: ca-pub-1234567890123456
     adsenseClient: process.env.VITE_ADSENSE_CLIENT || '',
     // Google Search Console HTML etiketi içindeki content değeri
-    searchConsoleVerification: process.env.VITE_GSC_VERIFICATION || '',
+    searchConsoleVerification: process.env.VITE_GSC_VERIFICATION || '3PISAiGDUe1GszswjYg2meZPx7aGkPfVo0TwUfo34yo',
 };
