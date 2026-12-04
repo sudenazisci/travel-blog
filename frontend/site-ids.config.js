@@ -2,7 +2,7 @@
 // Vercel'de aynı isimli ortam değişkeni (VITE_...) tanımlanırsa o değer kullanılır.
 export const siteIds = {
     // Google Analytics 4 ölçüm kimliği, örn: G-ABC123XYZ9
-    gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || '',
+    gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || 'G-9GLGHX7Z8Y',
     // Google Tag Manager kapsayıcı kimliği, örn: GTM-ABC1234
     gtmId: process.env.VITE_GTM_ID || 'GTM-KK8PSNHQ',
     // Google AdSense yayıncı kimliği, örn: ca-pub-1234567890123456
