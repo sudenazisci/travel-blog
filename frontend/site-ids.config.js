@@ -6,7 +6,7 @@ export const siteIds = {
     // Google Tag Manager kapsayıcı kimliği, örn: GTM-ABC1234
     gtmId: process.env.VITE_GTM_ID || 'GTM-KK8PSNHQ',
     // Google AdSense yayıncı kimliği, örn: ca-pub-1234567890123456
-    adsenseClient: process.env.VITE_ADSENSE_CLIENT || '',
+    adsenseClient: process.env.VITE_ADSENSE_CLIENT || 'ca-pub-7572348727339891',
     // Google Search Console HTML etiketi içindeki content değeri
     searchConsoleVerification: process.env.VITE_GSC_VERIFICATION || '3PISAiGDUe1GszswjYg2meZPx7aGkPfVo0TwUfo34yo',
 };
