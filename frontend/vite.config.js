@@ -12,6 +12,7 @@ const ADS_RE = /^ca-pub-\d{10,20}$/;
 const googleTags = () => {
   const ga = GA_RE.test(siteIds.gaMeasurementId) ? siteIds.gaMeasurementId : '';
   const ads = ADS_RE.test(siteIds.adsenseClient) ? siteIds.adsenseClient : '';
+  const gtm = /^GTM-[A-Z0-9]+$/.test(siteIds.gtmId) ? siteIds.gtmId : '';
   const gsc = /^[\w-]{10,100}$/.test(siteIds.searchConsoleVerification) ? siteIds.searchConsoleVerification : '';
 
   const consentScript = `
@@ -42,9 +43,18 @@ try {
       const tags = [];
       if (gsc) tags.push({ tag: 'meta', attrs: { name: 'google-site-verification', content: gsc }, injectTo: 'head-prepend' });
       if (ads) tags.push({ tag: 'meta', attrs: { name: 'google-adsense-account', content: ads }, injectTo: 'head-prepend' });
-      if (!ga && !ads) return tags;
+      if (!ga && !ads && !gtm) return tags;
 
       tags.push({ tag: 'script', children: consentScript, injectTo: 'head' });
+      if (gtm) {
+        // Resmi Google Tag Manager kodu (İzin Modu varsayılanlarından sonra yüklenir)
+        tags.push({ tag: 'script', injectTo: 'head', children: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${gtm}');` });
+        tags.push({ tag: 'noscript', injectTo: 'body-prepend', children: `<iframe src="https://www.googletagmanager.com/ns.html?id=${gtm}" height="0" width="0" style="display:none;visibility:hidden"></iframe>` });
+      }
       if (ga) {
         // Yönetici tarayıcıları ve takip istemeyen cihazlar sayılmaz.
         tags.push({ tag: 'script', injectTo: 'head', children: `

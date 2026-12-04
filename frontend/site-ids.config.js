@@ -3,6 +3,8 @@
 export const siteIds = {
     // Google Analytics 4 ölçüm kimliği, örn: G-ABC123XYZ9
     gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || '',
+    // Google Tag Manager kapsayıcı kimliği, örn: GTM-ABC1234
+    gtmId: process.env.VITE_GTM_ID || 'GTM-KK8PSNHQ',
     // Google AdSense yayıncı kimliği, örn: ca-pub-1234567890123456
     adsenseClient: process.env.VITE_ADSENSE_CLIENT || '',
     // Google Search Console HTML etiketi içindeki content değeri
