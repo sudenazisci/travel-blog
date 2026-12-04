@@ -9,8 +9,8 @@ const CookieConsent = ({ onAccept }) => {
     // Simplified categories
     const [preferences, setPreferences] = useState({
         necessary: true,
-        analytics: true,
-        marketing: true
+        analytics: false,
+        marketing: false
     });
 
     useEffect(() => {
@@ -48,6 +48,16 @@ const CookieConsent = ({ onAccept }) => {
         setIsVisible(false);
         setShowModal(false);
         if (onAccept) onAccept(!!finalPrefs.marketing);
+        // Google Consent Mode v2: Analytics ve AdSense'e kullanıcının seçimini bildir
+        if (typeof window.gtag === 'function') {
+            const ads = finalPrefs.marketing ? 'granted' : 'denied';
+            window.gtag('consent', 'update', {
+                analytics_storage: finalPrefs.analytics ? 'granted' : 'denied',
+                ad_storage: ads,
+                ad_user_data: ads,
+                ad_personalization: ads,
+            });
+        }
         window.dispatchEvent(new Event('cookie_consent_updated'));
     };
 
