@@ -52,8 +52,8 @@ function App() {
 
     return (
         <HelmetProvider>
-            {/* AdSense only loads if consent is given */}
-            {adSenseId && isConsentGiven && (
+            {/* Yedek: kimlik site-ids.config.js'te yoksa, yönetim panelindeki AdSense kimliği izinle yüklenir */}
+            {!__ADSENSE_CLIENT__ && adSenseId && isConsentGiven && (
                 <Helmet>
                     <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adSenseId}`} crossOrigin="anonymous"></script>
                 </Helmet>

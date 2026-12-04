@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import SEO from '../components/SEO';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -100,8 +100,8 @@ const CookiePolicy = () => {
                         </p>
                         <ul className="list-disc pl-5 md:pl-6 text-slate-600 text-sm md:text-base space-y-3 mb-4">
                             <li><strong>Zorunlu Çerezler:</strong> Sitenin temel işlevlerini yerine getirebilmesi için (güvenlik, oturum yönetimi) mutlaka gereklidir.</li>
-                            <li><strong>Performans ve Analiz Çerezleri:</strong> Sitemizi nasıl kullandığınızı analiz ederek performansımızı artırmamızı sağlar. Hangi sayfaların daha çok ziyaret edildiğini anlamamıza yardımcı olur.</li>
-                            <li><strong>Hedefleme ve Reklam Çerezleri:</strong> Size ilgi alanlarınıza yönelik, kişiselleştirilmiş reklamlar göstermek için üçüncü taraf ağlar tarafından kullanılır.</li>
+                            <li><strong>Performans ve Analiz Çerezleri (Google Analytics):</strong> Sitemizi nasıl kullandığınızı analiz ederek performansımızı artırmamızı sağlar. Hangi sayfaların daha çok ziyaret edildiğini anlamamıza yardımcı olur. Yalnızca izin verirseniz kullanılır (örn. <code>_ga</code>, <code>_ga_*</code>, saklama süresi en fazla 2 yıl).</li>
+                            <li><strong>Hedefleme ve Reklam Çerezleri (Google AdSense):</strong> Size ilgi alanlarınıza yönelik, kişiselleştirilmiş reklamlar göstermek için üçüncü taraf ağlar tarafından kullanılır. Yalnızca izin verirseniz kullanılır (örn. <code>__gads</code>, <code>__gpi</code>, <code>IDE</code>).</li>
                         </ul>
                     </section>
 
@@ -115,7 +115,7 @@ const CookiePolicy = () => {
                         <ul className="list-disc pl-5 md:pl-6 text-slate-600 text-sm md:text-base space-y-3 mb-4">
                             <li>Google ve üçüncü taraf tedarikçiler, sitemizi veya internetteki diğer siteleri ziyaretlerinize bağlı olarak reklam sunmak için çerezleri (özellikle DoubleClick DART çerezlerini) kullanır.</li>
                             <li>Bu çerezler, internet gezinme alışkanlıklarınızı takip ederek size en alakalı reklamların sunulmasını sağlar.</li>
-                            <li>Sitemizi kullanmaya devam ederek, Google'ın ve reklam ortaklarının çerez politikalarını kabul etmiş olursunuz.</li>
+                            <li>Reklam çerezleri yalnızca çerez bandında izin verirseniz kullanılır. İzin vermezseniz size kişiselleştirilmemiş reklamlar gösterilir.</li>
                         </ul>
                     </section>
 
@@ -124,7 +124,7 @@ const CookiePolicy = () => {
                             <span className="text-amber-500">4.</span> Çerez Kontrolü ve Devre Dışı Bırakma
                         </h2>
                         <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
-                            Çerezleri kullanmak istemiyorsanız, tarayıcınızın ayarlarından çerezleri tamamen engelleyebilir, silebilir veya çerez gönderildiğinde uyarı almayı seçebilirsiniz. Ancak çerezleri devre dışı bıraktığınızda sitemizin bazı özelliklerinin tam çalışmayabileceğini unutmayın.
+                            Tercihinizi istediğiniz zaman sayfanın altındaki <strong>Çerez Tercihleri</strong> bağlantısından değiştirebilirsiniz. Ayrıca tarayıcınızın ayarlarından çerezleri tamamen engelleyebilir, silebilir veya çerez gönderildiğinde uyarı almayı seçebilirsiniz. Ancak çerezleri devre dışı bıraktığınızda sitemizin bazı özelliklerinin tam çalışmayabileceğini unutmayın.
                         </p>
                         <p className="text-slate-600 text-sm md:text-base leading-relaxed">
                             Kişiselleştirilmiş reklamları kapatmak için <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" className="text-amber-600 hover:text-amber-800 font-medium underline underline-offset-2">Google Reklam Ayarları</a> adresini veya üçüncü taraf çerezleri için <a href="http://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="text-amber-600 hover:text-amber-800 font-medium underline underline-offset-2">AboutAds</a> adresini ziyaret edebilirsiniz.

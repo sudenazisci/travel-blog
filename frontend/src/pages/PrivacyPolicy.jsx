@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import SEO from '../components/SEO';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -8,7 +8,7 @@ import { motion } from 'motion/react';
 const PrivacyPolicy = () => {
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-gray-700 overflow-hidden relative selection:bg-blue-100">
-            <SEO title="Gizlilik Politikası" description="AdSense ve çerez politikalarımız hakkında bilgilendirme." />
+            <SEO title="Gizlilik Politikası" description="Ceylan.m.e gizlilik politikası: Google Analytics, Google AdSense, çerezler ve KVKK kapsamındaki haklarınız." />
             <Navbar />
 
             {/* Dynamic Background - Travel Theme: Sky & Ocean */}
@@ -93,59 +93,119 @@ const PrivacyPolicy = () => {
                 <div className="bg-white/90 backdrop-blur-xl p-8 md:p-12 rounded-3xl border border-white/60 shadow-xl shadow-slate-200/50">
                     
                     <section className="mb-8">
+                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                            <em>Son güncelleme: 4 Aralık 2026</em>
+                        </p>
                         <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 font-serif border-b border-slate-100 pb-3 flex items-center gap-2">
-                            <span className="text-blue-500">1.</span> Toplanan Bilgiler ve Kullanımı
+                            <span className="text-blue-500">1.</span> Veri Sorumlusu
                         </h2>
                         <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
-                            Ceylan.m.e, standart bir prosedür olarak log (günlük) dosyalarını kullanır. Bu dosyalar, siteyi ziyaret ettiğinizde IP adresinizi, tarayıcı türünüzü, İnternet Servis Sağlayıcınızı (İSS), giriş-çıkış sayfalarınızı ve tarih/saat damgalarını kaydeder. Bu veriler kişisel kimliğinizle ilişkilendirilmez; temel amacı eğilimleri analiz etmek, siteyi yönetmek ve güvenliği sağlamaktır.
+                            Bu gizlilik politikası, ceylanme.com adresinde yayınlanan Ceylan.m.e seyahat bloğunu ziyaret ettiğinizde kişisel verilerinizin nasıl işlendiğini 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve Avrupa Birliği Genel Veri Koruma Tüzüğü (GDPR) çerçevesinde açıklar. Veri sorumlusu Ceylan.m.e site sahibidir. Gizlilikle ilgili her türlü soru ve talebiniz için <a href="mailto:ceylan.me@outlook.com" className="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">ceylan.me@outlook.com</a> adresine yazabilirsiniz.
                         </p>
                     </section>
 
                     <section className="mb-8">
                         <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 font-serif border-b border-slate-100 pb-3 flex items-center gap-2">
-                            <span className="text-blue-500">2.</span> Çerezler (Cookies)
+                            <span className="text-blue-500">2.</span> Hangi Verileri Topluyoruz?
                         </h2>
-                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
-                            Kullanıcı deneyimini iyileştirmek ve tercihlerinizi kaydetmek amacıyla çerezler (cookies) kullanılmaktadır. Çerezler, web sitemize yaptığınız ziyaretleri daha verimli hale getirmek için cihazınıza yerleştirilen küçük metin dosyalarıdır.
-                        </p>
-                    </section>
-
-                    <section className="mb-8">
-                        <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 font-serif border-b border-slate-100 pb-3 flex items-center gap-2">
-                            <span className="text-blue-500">3.</span> Google AdSense ve Reklam Çerezleri
-                        </h2>
-                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
-                            Sitemizde üçüncü taraf bir tedarikçi olarak <strong>Google AdSense</strong> ve iş ortakları tarafından sağlanan reklamlar yayınlanmaktadır.
-                        </p>
                         <ul className="list-disc pl-5 md:pl-6 text-slate-600 text-sm md:text-base space-y-3 mb-4">
-                            <li>Google dahil olmak üzere üçüncü taraf tedarikçiler, web sitemize veya diğer sitelere yaptığınız önceki ziyaretleri temel alan reklamlar yayınlamak için çerezleri (örneğin DoubleClick DART çerezi) kullanır.</li>
-                            <li>Google'ın reklam çerezlerini kullanması, kendisinin ve iş ortaklarının internetteki gezintilerinize dayalı kişiselleştirilmiş reklamlar sunmasına olanak tanır.</li>
-                            <li>Kişiselleştirilmiş reklamları kapatmak isterseniz, <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">Google Reklam Ayarları</a> sayfasını ziyaret edebilirsiniz. Ayrıca <a href="http://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">www.aboutads.info</a> adresinden diğer tedarikçilerin çerez yönetimini de ayarlayabilirsiniz.</li>
+                            <li><strong>Sunucu kayıtları:</strong> Siteyi ziyaret ettiğinizde barındırma altyapımız teknik olarak IP adresinizi, tarayıcı türünüzü, ziyaret edilen sayfayı ve tarih/saat bilgisini kısa süreliğine kaydeder. Bu kayıtlar güvenlik ve hata takibi için kullanılır.</li>
+                            <li><strong>Site içi ziyaret istatistikleri:</strong> Hangi yazıların okunduğunu görmek için tarayıcınızda rastgele oluşturulmuş bir ziyaretçi numarası saklanır; sayfa görüntülemeleri ve sitede geçirilen süre bu numarayla sayılır. Adınız, e-postanız veya IP adresiniz bu istatistiklerde tutulmaz.</li>
+                            <li><strong>Google Analytics (yalnızca izin verirseniz):</strong> Ziyaret sayısı, trafik kaynakları, cihaz türü, yaklaşık konum (ülke/şehir) ve sayfalarda geçirilen süre gibi bilgiler toplu olarak analiz edilir.</li>
+                            <li><strong>Reklam verileri (Google AdSense):</strong> Reklam gösterimi sırasında Google, cihaz ve tarayıcı bilgilerinizi işler. Reklam çerezlerine izin verirseniz bu bilgiler ilgi alanlarınıza göre reklam göstermek için de kullanılabilir.</li>
+                            <li><strong>Bize yazdığınızda:</strong> E-posta ile iletişime geçerseniz adınız, e-posta adresiniz ve mesajınız yalnızca size cevap vermek için kullanılır.</li>
                         </ul>
                     </section>
 
                     <section className="mb-8">
                         <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 font-serif border-b border-slate-100 pb-3 flex items-center gap-2">
-                            <span className="text-blue-500">4.</span> Üçüncü Taraf Bağlantıları
+                            <span className="text-blue-500">3.</span> Çerezler ve Onayınız
                         </h2>
                         <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
-                            Ceylan.m.e'nin Gizlilik Politikası, sitemizde yer alan reklam verenler veya bağlantı verilen harici web siteleri için geçerli değildir. Ziyaret ettiğiniz üçüncü taraf sitelerin kendi Gizlilik Politikalarına başvurmanız gerekmektedir. Tarayıcı ayarlarınız üzerinden çerez kullanımını tamamen devre dışı bırakma hakkınız her zaman saklıdır.
+                            Sitemize ilk girişinizde çıkan çerez bandından analiz ve reklam çerezlerine izin verip vermeyeceğinizi seçersiniz. İzin vermediğiniz sürece Google Analytics ve reklam çerezleri cihazınıza yazılmaz; bunun için Google İzin Modu (Consent Mode v2) kullanılır. Seçiminizi istediğiniz zaman sayfanın altındaki <strong>Çerez Tercihleri</strong> bağlantısından değiştirebilirsiniz.
+                        </p>
+                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                            Zorunlu çerezler ve tarayıcı depolama alanı yalnızca sitenin çalışması ve çerez tercihinizin hatırlanması için kullanılır. Ayrıntılar için <a href="/cookie-policy" className="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">Çerez Politikası</a> sayfasına bakabilirsiniz.
                         </p>
                     </section>
 
-                    <section>
+                    <section className="mb-8">
                         <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 font-serif border-b border-slate-100 pb-3 flex items-center gap-2">
-                            <span className="text-blue-500">5.</span> Kullanıcı Onayı
+                            <span className="text-blue-500">4.</span> Google Analytics
                         </h2>
-                        <p className="text-slate-600 text-sm md:text-base leading-relaxed">
-                            Web sitemizi kullanarak, bu Gizlilik Politikasında belirtilen şartları ve verilerinizin burada açıklanan amaçlarla toplanıp kullanılmasını açıkça kabul etmiş sayılırsınız.
+                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                            Sitemizin nasıl kullanıldığını anlamak için Google Ireland Ltd. tarafından sunulan Google Analytics 4 hizmetini kullanırız. Google Analytics 4 IP adreslerini saklamaz. Toplanan veriler Google sunucularında, yurt dışında işlenebilir. Ayrıntılar için <a href="https://policies.google.com/privacy?hl=tr" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">Google Gizlilik Politikası</a> ve <a href="https://policies.google.com/technologies/partner-sites?hl=tr" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">Google iş ortağı sitelerindeki veri kullanımı</a> sayfalarına bakabilirsiniz. Google Analytics'i tüm sitelerde engellemek isterseniz <a href="https://tools.google.com/dlpage/gaoptout?hl=tr" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">Google Analytics devre dışı bırakma eklentisini</a> kurabilirsiniz.
+                        </p>
+                    </section>
+
+                    <section className="mb-8">
+                        <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 font-serif border-b border-slate-100 pb-3 flex items-center gap-2">
+                            <span className="text-blue-500">5.</span> Google AdSense ve Reklam Çerezleri
+                        </h2>
+                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                            Sitemizde Google AdSense aracılığıyla reklam yayınlanır.
+                        </p>
+                        <ul className="list-disc pl-5 md:pl-6 text-slate-600 text-sm md:text-base space-y-3 mb-4">
+                            <li>Google dahil üçüncü taraf tedarikçiler, sitemize veya diğer sitelere yaptığınız önceki ziyaretlere dayalı reklam göstermek için çerez kullanır.</li>
+                            <li>Google'ın reklam çerezlerini kullanması, Google'ın ve iş ortaklarının sizin sitemize ve/veya internetteki diğer sitelere yaptığınız ziyaretlere dayalı reklamlar sunmasını sağlar.</li>
+                            <li>Reklam çerezlerine izin vermezseniz, size kişiselleştirilmemiş (sınırlı) reklamlar gösterilir.</li>
+                            <li>Kişiselleştirilmiş reklamları <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">Google Reklam Ayarları</a> sayfasından kapatabilir, diğer reklam şirketlerinin çerezlerini <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">www.aboutads.info</a> adresinden yönetebilirsiniz.</li>
+                            <li>Google'ın reklamlarda verileri nasıl kullandığı hakkında bilgi: <a href="https://policies.google.com/technologies/ads?hl=tr" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">Google Reklamcılık Politikası</a>.</li>
+                        </ul>
+                    </section>
+
+                    <section className="mb-8">
+                        <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 font-serif border-b border-slate-100 pb-3 flex items-center gap-2">
+                            <span className="text-blue-500">6.</span> Verilerin İşlenme Amacı ve Hukuki Sebebi
+                        </h2>
+                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                            Sunucu kayıtları ve site içi istatistikler, sitenin güvenli ve düzgün çalışması ile içeriklerin geliştirilmesi amacıyla meşru menfaatimize dayanarak (KVKK md. 5/2-f, GDPR md. 6/1-f) işlenir. Google Analytics ve reklam çerezleri ise yalnızca açık rızanıza dayanarak (KVKK md. 5/1, GDPR md. 6/1-a) kullanılır; rızanızı dilediğiniz an geri alabilirsiniz.
+                        </p>
+                    </section>
+
+                    <section className="mb-8">
+                        <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 font-serif border-b border-slate-100 pb-3 flex items-center gap-2">
+                            <span className="text-blue-500">7.</span> Saklama Süresi ve Yurt Dışına Aktarım
+                        </h2>
+                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                            Google Analytics verileri 14 ay sonra otomatik olarak silinir. Çerez tercihiniz siz silene kadar tarayıcınızda saklanır. Google Analytics ve AdSense kullanımı nedeniyle veriler Google'ın yurt dışındaki sunucularına aktarılabilir; bu aktarım, çerez bandında verdiğiniz açık rızaya ve Google'ın standart sözleşme hükümlerine dayanır.
+                        </p>
+                    </section>
+
+                    <section className="mb-8">
+                        <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 font-serif border-b border-slate-100 pb-3 flex items-center gap-2">
+                            <span className="text-blue-500">8.</span> Haklarınız
+                        </h2>
+                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                            KVKK'nın 11. maddesi ve GDPR kapsamında; verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, işlenme amacını öğrenme, aktarıldığı kişileri bilme, eksik veya yanlış verilerin düzeltilmesini, silinmesini ya da yok edilmesini isteme, işlemeye itiraz etme ve zarara uğramanız halinde tazminat talep etme haklarına sahipsiniz.
+                        </p>
+                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                            Bu haklarınızı kullanmak için <a href="mailto:ceylan.me@outlook.com" className="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">ceylan.me@outlook.com</a> adresine yazabilirsiniz. Talebiniz en geç 30 gün içinde ücretsiz olarak cevaplanır. Cevabımızı yeterli bulmazsanız Kişisel Verileri Koruma Kurumu'na başvurabilirsiniz.
+                        </p>
+                    </section>
+
+                    <section className="mb-8">
+                        <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 font-serif border-b border-slate-100 pb-3 flex items-center gap-2">
+                            <span className="text-blue-500">9.</span> Üçüncü Taraf Bağlantıları
+                        </h2>
+                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                            Yazılarımızda başka sitelere bağlantılar bulunabilir. Bu sitelerin gizlilik uygulamalarından sorumlu değiliz; ziyaret ettiğiniz sitelerin kendi gizlilik politikalarını incelemenizi öneririz.
+                        </p>
+                    </section>
+
+                    <section className="">
+                        <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 font-serif border-b border-slate-100 pb-3 flex items-center gap-2">
+                            <span className="text-blue-500">10.</span> Değişiklikler
+                        </h2>
+                        <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                            Bu politikayı zaman zaman güncelleyebiliriz. Güncel metin her zaman bu sayfada yayınlanır ve en üstteki tarih değiştirilir.
                         </p>
                     </section>
                 </div>
 
                 <div className="mt-12 text-center text-xs text-slate-400 font-medium flex items-center justify-center gap-2">
                     <CheckCircle size={14} className="text-green-500" />
-                    AdSense ve GDPR Standartlarına Uygun
+                    KVKK ve GDPR kapsamında hazırlanmıştır
                 </div>
             </main>
             <div className="relative z-10">

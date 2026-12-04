@@ -13,10 +13,12 @@ const AdSlot = ({
     responsive = 'true',
     className = '' 
 }) => {
-    const [adSenseId, setAdSenseId] = useState('');
-    const [hasMarketingConsent, setHasMarketingConsent] = useState(false);
+    const [adSenseId, setAdSenseId] = useState(__ADSENSE_CLIENT__);
+    // Kimlik derlemede tanımlıysa reklamlar Consent Mode ile yönetilir (izin yoksa kişiselleştirilmemiş)
+    const [hasMarketingConsent, setHasMarketingConsent] = useState(!!__ADSENSE_CLIENT__);
 
     useEffect(() => {
+        if (__ADSENSE_CLIENT__) return;
         // 1. Fetch site settings to see if Google AdSense is enabled
         axios.get(`${API_BASE}/api/settings`)
             .then(res => {
