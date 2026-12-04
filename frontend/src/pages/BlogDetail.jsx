@@ -274,10 +274,10 @@ const BlogDetail = () => {
                         )}
 
                         {/* Content & In-Article Sponsorship Banner */}
-                        <div className="bg-[#FBF9F5] border border-[#1A1918]/12 rounded-sm p-6 sm:p-10 md:p-12 shadow-sm my-8 relative overflow-hidden">
+                        <div className="bg-[#FBF9F5] border border-[#1A1918]/12 rounded-sm px-5 py-8 sm:p-10 md:p-12 shadow-sm my-8 relative overflow-hidden">
                             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#A34828] via-[#1A1918] to-[#A34828]"></div>
 
-                            <div className="max-w-[760px] mx-auto blog-content-editorial first-letter-dropcap">
+                            <div className="mx-auto blog-content-editorial first-letter-dropcap">
                                 <div
                                     className="blog-content-body"
                                     dangerouslySetInnerHTML={{ __html: blog.content }}
