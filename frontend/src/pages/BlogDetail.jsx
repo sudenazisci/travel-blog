@@ -218,7 +218,7 @@ const BlogDetail = () => {
                     <article className="border-t border-[#1A1918]/15 pt-8">
 
                         {/* Header */}
-                        <header className="mb-10 text-center max-w-3xl mx-auto">
+                        <header className="mb-8 text-center max-w-[680px] mx-auto">
                             {blog.destination && (
                                 <Link
                                     to={`/destination/${(typeof blog.destination === 'object' && blog.destination ? blog.destination._id : blog.destination) || ''}`}
@@ -228,12 +228,12 @@ const BlogDetail = () => {
                                 </Link>
                             )}
 
-                            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[#1A1918] leading-[1.12] tracking-tight mb-6">
+                            <h1 className="font-serif text-[1.875rem] sm:text-4xl lg:text-[2.625rem] font-normal text-[#1A1918] leading-[1.18] tracking-tight mb-5">
                                 {blog.title}
                             </h1>
 
                             {blog.metaDescription && (
-                                <p className="font-serif italic text-lg sm:text-xl text-[#4A4744] font-light leading-relaxed mb-6">
+                                <p className="font-serif italic text-base sm:text-lg text-[#4A4744] font-light leading-relaxed mb-6">
                                     “{blog.metaDescription}”
                                 </p>
                             )}
@@ -261,7 +261,7 @@ const BlogDetail = () => {
 
                         {/* Cover Image */}
                         {blog.image && (
-                            <div className="mb-12 overflow-hidden bg-[#F4F0E8] aspect-[21/9] sm:aspect-[16/9] w-full border border-[#1A1918]/15">
+                            <div className="mb-8 overflow-hidden bg-[#F4F0E8] aspect-[21/9] sm:aspect-[16/9] w-full border border-[#1A1918]/15">
                                 <img
                                     src={blog.image.startsWith('http') ? blog.image : `${API_BASE}${blog.image}`}
                                     alt={blog.title}
@@ -274,7 +274,7 @@ const BlogDetail = () => {
                         )}
 
                         {/* Content & In-Article Sponsorship Banner */}
-                        <div className="bg-[#FBF9F5] border border-[#1A1918]/12 rounded-sm px-5 py-8 sm:p-10 md:p-12 shadow-sm my-8 relative overflow-hidden">
+                        <div className="bg-[#FBF9F5] border border-[#1A1918]/12 rounded-sm px-5 py-7 sm:px-10 sm:py-10 shadow-sm my-8 relative overflow-hidden">
                             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#A34828] via-[#1A1918] to-[#A34828]"></div>
 
                             <div className="mx-auto blog-content-editorial first-letter-dropcap">
