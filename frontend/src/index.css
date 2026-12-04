@@ -70,7 +70,7 @@
 /* Yalnızca yazının ilk paragrafına uygulanır (başlık/görselle başlayan yazılarda bozulmasın) */
 .first-letter-dropcap .blog-content-body > p:first-child::first-letter {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 3.4em;
+  font-size: 3em;
   line-height: 0.85;
   float: left;
   margin-right: 0.12em;
@@ -147,14 +147,13 @@
    ================================================== */
 
 .blog-content-editorial {
-  /* Satır uzunluğu: ~65-72 karakter */
-  max-width: 68ch;
+  /* Medium/Substack ölçüleri: ~680px içerik genişliği */
+  max-width: 680px;
   margin-left: auto;
   margin-right: auto;
   color: #2D2B29;
-  /* Times New Roman'ın küçük x-yüksekliği için biraz daha büyük punto */
-  font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.3125rem); /* 18px → 21px */
-  line-height: 1.75;
+  font-size: 17px;
+  line-height: 1.65;
   letter-spacing: 0;
 }
 
@@ -169,7 +168,7 @@
 
 /* Paragraflar */
 .blog-content-body p {
-  margin: 0 0 1.35em;
+  margin: 0 0 1.2em;
 }
 
 /* Editörden gelen boş satırlar (<p><br></p>) gereksiz boşluk yaratmasın */
@@ -187,30 +186,30 @@
 .blog-content-body h6 {
   color: #1A1918;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.3;
   letter-spacing: -0.01em;
-  margin: 2em 0 0.6em;
+  margin: 1.8em 0 0.5em;
   text-wrap: balance;
   scroll-margin-top: 96px;
 }
 
-.blog-content-body h1 { font-size: 1.75em; }
+.blog-content-body h1 { font-size: 1.5em; }
 
 .blog-content-body h2 {
-  font-size: 1.55em;
-  padding-bottom: 0.35em;
+  font-size: 1.35em;
+  padding-bottom: 0.3em;
   border-bottom: 1px solid rgba(26, 25, 24, 0.12);
 }
 
 .blog-content-body h3 {
-  font-size: 1.25em;
+  font-size: 1.15em;
   color: #A34828;
 }
 
 .blog-content-body h4,
 .blog-content-body h5,
 .blog-content-body h6 {
-  font-size: 1.05em;
+  font-size: 1em;
 }
 
 .blog-content-body > :first-child {
@@ -220,7 +219,7 @@
 /* Listeler */
 .blog-content-body ul,
 .blog-content-body ol {
-  margin: 0 0 1.35em;
+  margin: 0 0 1.2em;
   padding-left: 1.4em;
 }
 
@@ -228,8 +227,8 @@
 .blog-content-body ol { list-style: decimal; }
 
 .blog-content-body li {
-  margin-bottom: 0.45em;
-  padding-left: 0.25em;
+  margin-bottom: 0.35em;
+  padding-left: 0.2em;
 }
 
 .blog-content-body li::marker {
@@ -253,7 +252,7 @@
   border-left: 3px solid #A34828;
   color: #4A4744;
   font-style: italic;
-  font-size: 1.08em;
+  font-size: 1.04em;
   line-height: 1.6;
 }
 
@@ -366,16 +365,20 @@
 
 /* Mobil: biraz daha sıkı boşluklar */
 @media (max-width: 640px) {
-  .blog-content-editorial {
-    line-height: 1.7;
-  }
-
-  .blog-content-body h2 { font-size: 1.4em; }
-  .blog-content-body h3 { font-size: 1.2em; }
+  .blog-content-body h2 { font-size: 1.3em; }
+  .blog-content-body h3 { font-size: 1.12em; }
 
   .blog-content-body blockquote {
-    font-size: 1.04em;
+    font-size: 1em;
     padding-left: 0.9em;
+  }
+}
+
+/* Masaüstü: 18px */
+@media (min-width: 768px) {
+  .blog-content-editorial {
+    font-size: 18px;
+    line-height: 1.7;
   }
 }
 
