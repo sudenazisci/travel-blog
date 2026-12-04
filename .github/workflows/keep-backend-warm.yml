@@ -1,3 +1,4 @@
+# YEDEK: Asıl uyandırma supabase/keep-render-awake.sql (Supabase pg_cron) ile yapılır.
 # Render ücretsiz planda backend 15 dk istek almazsa uyur. Bu iş her ~10 dk'da hafif bir istek atar.
 # NOT: GitHub zamanlayıcıları gecikebilir/atlanabilir; bu bir GARANTİ değil, soğuk başlangıcı azaltır.
 # NOT: Sürekli uyanık tutmak Render'ın aylık 750 ücretsiz instance saatini (~744 saat) tüketir.
@@ -6,7 +7,7 @@ name: keep-backend-warm
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '7-59/10 * * * *' # saat başı yoğunluğundan kaçınmak için :07, :17, ... dakikalarında
   workflow_dispatch:
 
 jobs:
