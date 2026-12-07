@@ -4,9 +4,14 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import axios from 'axios';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Calendar, ArrowRight, Instagram, Youtube, Megaphone } from 'lucide-react';
+import { ArrowRight, Instagram, Youtube, Megaphone } from 'lucide-react';
+import { MotionConfig } from 'motion/react';
 import SEO, { SITE_URL, SITE_NAME } from '../components/SEO';
 import FeaturedBlogSlider from '../components/FeaturedBlogSlider';
+import SplitFlapBoard from '../components/home/SplitFlapBoard';
+import PostCard from '../components/home/PostCard';
+import FlightPath from '../components/home/FlightPath';
+import TravelStats from '../components/home/TravelStats';
 const WorldMap = React.lazy(() => import('../components/WorldMap'));
 import { getCachedData, setCachedData, sharedGet, fetchSnapshot, STORAGE_KEYS } from '../cache';
 
@@ -140,8 +145,13 @@ const Home = () => {
                 : settings.instagramPreviewImage)
         : '/youtube-avatar.jpg';
 
+    // Dergi düzeni: ilk yazı geniş; kalan yazı sayısı tekse sonuncusu da geniş (ters yönde) olur.
+    const lastWideIndex = blogs.length > 2 && (blogs.length - 1) % 2 === 1 ? blogs.length - 1 : -1;
+    const adAfterIndex = blogs.length > 3 ? 2 : 1;
+
     return (
-        <div className="min-h-screen bg-[#FBF9F5] text-[#1A1918] selection:bg-[#A34828]/15 selection:text-[#1A1918]">
+        <MotionConfig reducedMotion="user">
+        <div className="min-h-screen paper-grain text-[#1A1918] selection:bg-[#A34828]/15 selection:text-[#1A1918]">
             <SEO
                 title={settings?.siteTitle && settings.siteTitle.length > 20 ? settings.siteTitle : "Ceylan.m.e — Kişisel Seyahat Günlüğü & Rota Rehberi"}
                 description={settings?.heroSubtitle || "Dünyanın dört bir yanından özenle hazırlanmış seyahat rotaları, şehir rehberleri ve özgün gezi günlükleri."}
@@ -181,26 +191,8 @@ const Home = () => {
                 <FeaturedBlogSlider blogs={blogs} featuredBlogs={settings?.featuredBlogs} />
             </div>
 
-            {/* Announcement Ticker */}
-            <div className="mb-10 border-y border-[#1A1918]/15 py-2 overflow-hidden relative flex bg-[#F4F0E8]">
-                <style>{`
-                    @keyframes scrollText {
-                        0% { transform: translateX(0); }
-                        100% { transform: translateX(-100%); }
-                    }
-                    .animate-scroll {
-                        animation: scrollText 60s linear infinite;
-                    }
-                `}</style>
-                <div className="animate-scroll whitespace-nowrap flex items-center font-sans text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#1A1918]">
-                    {[...Array(8)].map((_, i) => (
-                        <span key={i} className="mx-8 flex items-center gap-4">
-                            <span>{settings?.announcement || "VIETNAM VE TAYLAND SEYAHAT REHBERİ ÇOK YAKINDA"}</span>
-                            <span className="text-[#A34828]">•</span>
-                        </span>
-                    ))}
-                </div>
-            </div>
+            {/* Kalkış tablosu: duyuru */}
+            <SplitFlapBoard text={settings?.announcement || 'Vietnam ve Tayland seyahat rehberi çok yakında'} />
 
             {/* Main Body */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
@@ -253,59 +245,15 @@ const Home = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 {blogs.map((blog, index) => (
                                     <React.Fragment key={blog._id}>
-                                        <article className="group flex flex-col h-full cursor-pointer pb-5 border-b border-[#1A1918]/15">
-                                            <Link to={`/blog/${blog._id}`} className="block relative overflow-hidden bg-[#F4F0E8] aspect-[16/9] mb-3 border border-[#1A1918]/10">
-                                                <img
-                                                    src={blog.image ? (blog.image.startsWith('http') ? blog.image : `${API_BASE}${blog.image.startsWith('/') ? '' : '/'}${blog.image}`) : 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800&auto=format&fit=crop&q=80'}
-                                                    alt={blog.title}
-                                                    loading={index < 4 ? "eager" : "lazy"}
-                                                    fetchpriority={index < 4 ? "high" : "auto"}
-                                                    decoding="async"
-                                                    className="w-full h-full object-cover img-editorial-zoom"
-                                                    style={{ objectPosition: `center ${blog.imagePosition || '50%'}` }}
-                                                    onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800'; }}
-                                                />
-                                                <div className="absolute top-3 left-3 z-10">
-                                                    <span className="font-sans text-[10px] font-bold text-[#1A1918] bg-[#FBF9F5] px-2.5 py-0.5 uppercase tracking-widest border border-[#1A1918]/15">
-                                                        {blog.destination?.name || 'Seyahat'}
-                                                    </span>
-                                                </div>
-                                            </Link>
-
-                                            <div className="flex-1 flex flex-col justify-between space-y-2">
-                                                <div>
-                                                    <div className="flex items-center gap-1.5 font-sans text-[11px] font-semibold text-[#78746D] mb-1 uppercase tracking-wider">
-                                                        <Calendar size={11} className="text-[#A34828]" />
-                                                        <time dateTime={blog.createdAt}>
-                                                            {new Date(blog.createdAt || Date.now()).toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' })}
-                                                        </time>
-                                                    </div>
-
-                                                    <h3 className="font-serif text-xl sm:text-2xl font-normal text-[#1A1918] group-hover:text-[#A34828] transition-colors leading-snug mb-1">
-                                                        <Link to={`/blog/${blog._id}`}>
-                                                            {blog.title}
-                                                        </Link>
-                                                    </h3>
-
-                                                    <p className="font-sans text-xs text-[#4A4744] font-light leading-relaxed line-clamp-2 mb-3">
-                                                        {blog.content ? blog.content.replace(/<[^>]*>?/gm, '').substring(0, 130) : ''}...
-                                                    </p>
-                                                </div>
-
-                                                <div className="pt-2 border-t border-[#1A1918]/10 flex items-center justify-between mt-auto">
-                                                    <Link
-                                                        to={`/blog/${blog._id}`}
-                                                        className="font-sans text-xs font-bold uppercase tracking-wider text-[#1A1918] group-hover:text-[#A34828] transition-colors inline-flex items-center gap-1.5 min-h-[38px]"
-                                                    >
-                                                        <span>Yazıyı Oku</span>
-                                                        <ArrowRight size={12} className="transform group-hover:translate-x-1 transition-transform text-[#A34828]" />
-                                                    </Link>
-                                                </div>
-                                            </div>
-                                        </article>
+                                        <PostCard
+                                            blog={blog}
+                                            index={index}
+                                            variant={index === 0 || index === lastWideIndex ? 'wide' : 'default'}
+                                            reverse={index !== 0 && index === lastWideIndex}
+                                        />
 
                                         {/* In-feed Editorial Advertising Callout Banner */}
-                                        {index === 1 && (
+                                        {index === adAfterIndex && (
                                             <div className="col-span-1 md:col-span-2 border border-[#1A1918]/15 bg-[#F4F0E8] p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 my-2">
                                                 <div className="space-y-1 text-center sm:text-left">
                                                     <span className="font-sans text-[10px] font-bold text-[#A34828] uppercase tracking-[0.2em] flex items-center gap-1 justify-center sm:justify-start">
@@ -468,8 +416,16 @@ const Home = () => {
                 </div>
             </div>
 
+            {/* Uçuş rotası + yolculuk defteri */}
+            <FlightPath from="Son yazılar" to="Yolculuk defteri" />
+            <TravelStats
+                countries={settings?.mapVisitedCountryCount || '60'}
+                posts={pagination.totalBlogs || blogs.length}
+                followers={settings?.instagramFollowerCount || '104 Bin'}
+            />
+
             {/* 3D Map Section */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 border-t border-[#1A1918]/15 pt-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 pt-2">
                 <div className="flex items-center justify-between pb-2 mb-4 border-b border-[#1A1918]/15">
                     <div>
                         <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A1918]">
@@ -486,6 +442,8 @@ const Home = () => {
                     </React.Suspense>
                 </div>
             </div>
+
+            <FlightPath from="Keşif haritası" to="Sıradaki durak: sen" />
 
             {/* Contact Invitation Section */}
             <section className="py-8 sm:py-10 bg-[#F4F0E8] border-t border-[#1A1918]/15 text-center relative overflow-hidden">
@@ -526,6 +484,7 @@ const Home = () => {
 
             <Footer />
         </div>
+        </MotionConfig>
     );
 };
 
