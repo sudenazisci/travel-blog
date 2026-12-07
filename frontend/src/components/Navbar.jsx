@@ -171,7 +171,7 @@ const Navbar = () => {
 
     const closeMobile = () => setIsMobileMenuOpen(false);
 
-    const MNAV = (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mnav')) || 'd';
+    const MNAV = (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mnav')) || 'g';
     const menuLines = (color = 'currentColor') => (
         <span className="flex flex-col items-end gap-[4px]" aria-hidden="true">
             <span className="block h-[1.5px] w-[16px] rounded-full" style={{ background: color }} />
@@ -184,6 +184,49 @@ const Navbar = () => {
         </Link>
     );
     const mobileHeader = () => {
+        if (MNAV === 'g') {
+            // Bilet: logo solda; sağda bilet koçanı gibi kesik çizgili, açıkça "Menü" yazan kiremit düğme.
+            // Altında parmakla kaydırılan bölge şeridi; sağ kenardaki solma, şeridin kaydığını belli eder.
+            return (
+                <>
+                    <header className={`lg:hidden fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top)] transition-[transform,box-shadow] duration-500 bg-[#FBF9F5]/92 backdrop-blur-md ${hideHeader ? '-translate-y-full' : ''} ${isScrolled ? 'shadow-[0_12px_30px_-24px_rgba(26,25,24,0.7)]' : ''}`}>
+                        <div className="h-[56px] pl-4 pr-3 flex items-center justify-between">
+                            {mobileLogo('h-9')}
+                            <div className="flex items-center gap-2">
+                                <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-10 h-10 rounded-full border border-[#1A1918]/15 flex items-center justify-center text-[#1A1918] active:scale-95 transition-transform">
+                                    <Search size={16} strokeWidth={1.8} />
+                                </button>
+                                <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="relative h-10 flex items-stretch rounded-md bg-[#A34828] text-[#FBF9F5] shadow-[0_10px_22px_-12px_rgba(163,72,40,0.9)] active:scale-95 transition-transform">
+                                    <span className="flex items-center pl-3 pr-2.5">
+                                        <span className="flex flex-col gap-[4px]" aria-hidden="true">
+                                            <span className="block h-[1.6px] w-[16px] bg-current rounded-full" />
+                                            <span className="block h-[1.6px] w-[16px] bg-current rounded-full" />
+                                            <span className="block h-[1.6px] w-[16px] bg-current rounded-full" />
+                                        </span>
+                                    </span>
+                                    <span className="border-l border-dashed border-[#FBF9F5]/55" aria-hidden="true" />
+                                    <span className="flex items-center pl-2.5 pr-3 font-sans text-[11px] font-bold uppercase tracking-[0.18em]">Menü</span>
+                                    <span className="absolute left-[34px] -top-[4px] w-2 h-2 rounded-full bg-[#FBF9F5]" aria-hidden="true" />
+                                    <span className="absolute left-[34px] -bottom-[4px] w-2 h-2 rounded-full bg-[#FBF9F5]" aria-hidden="true" />
+                                </button>
+                            </div>
+                        </div>
+                        <div className="relative border-t border-[#1A1918]/10">
+                            <div className="overflow-x-auto no-scrollbar">
+                                <div className="flex items-center gap-2 px-4 h-11 whitespace-nowrap">
+                                    {regionMenuItems.map(r => (
+                                        <Link key={r._id} to={`/destination/${r._id}`} className={`shrink-0 px-3 py-1.5 rounded-full border font-sans text-[10.5px] font-bold uppercase tracking-[0.14em] transition-colors ${activeKey === r._id ? 'bg-[#1A1918] border-[#1A1918] text-[#FBF9F5]' : 'border-[#1A1918]/15 text-[#1A1918]'}`}>{r.name}</Link>
+                                    ))}
+                                    <span className="w-6 shrink-0" aria-hidden="true" />
+                                </div>
+                            </div>
+                            <span className="pointer-events-none absolute right-0 inset-y-0 w-10 bg-gradient-to-l from-[#FBF9F5] to-transparent" aria-hidden="true" />
+                        </div>
+                    </header>
+                    <div className="lg:hidden h-[calc(101px+env(safe-area-inset-top))]" aria-hidden="true" />
+                </>
+            );
+        }
         if (MNAV === 'd') {
             // Kenar sekmesi: çubuk yok. Logo ortada sayfanın üstünde; sağ kenarda dikey yazılı ince bir kiremit sekme menüyü açar.
             return (
