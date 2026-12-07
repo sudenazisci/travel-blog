@@ -914,3 +914,48 @@ body * {
     transition: none !important;
   }
 }
+
+/* Menüde üzerine gelinen bağlantıya uçan küçük uçak */
+.nav-plane {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  margin-left: -6px;
+  color: #A34828;
+  line-height: 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.nav-plane::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 14px;
+  border-top: 1px dashed rgba(163, 72, 40, 0.6);
+  transform: rotate(-45deg) translate(2px, 5px);
+  transform-origin: right center;
+}
+
+/* Şehir paneli: biniş kartı */
+.nav-ticket {
+  background: #FBF9F5;
+  border: 1px solid rgba(26, 25, 24, 0.15);
+  box-shadow: 0 26px 44px -26px rgba(26, 25, 24, 0.6);
+}
+
+.nav-ticket::before,
+.nav-ticket::after {
+  content: '';
+  position: absolute;
+  top: 34px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #FBF9F5;
+  border: 1px solid rgba(26, 25, 24, 0.15);
+}
+
+.nav-ticket::before { left: -7px; clip-path: inset(0 0 0 50%); }
+.nav-ticket::after { right: -7px; clip-path: inset(0 50% 0 0); }
