@@ -65,6 +65,7 @@ const Destinations = () => {
     return (
         <div className="min-h-screen bg-[#FBF9F5] text-[#1A1918] flex flex-col justify-between selection:bg-[#A34828]/15 selection:text-[#1A1918]">
             <SEO 
+                path="/destinations"
                 title="Keşfedilen Rotalar — Ceylan.m.e"
                 description="Dünyanın dört bir yanından özenle seçilmiş seyahat rotaları ve rehberler."
             />

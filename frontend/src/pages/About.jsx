@@ -41,6 +41,7 @@ Tokyo’nun neon ışıklı sokaklarından Kapadokya’nın masalsı vadilerine,
     return (
         <div className="bg-[#FBF9F5] min-h-screen flex flex-col justify-between font-sans text-[#1A1918] antialiased selection:bg-[#A34828]/15 selection:text-[#1A1918]">
             <SEO
+                path="/about"
                 title="Hakkımda — Ceylan.m.e"
                 description="Ceylan.m.e seyahat günlüğü, gezi rehberleri, fotoğrafçılık ve seyahat hikayeleri."
             />

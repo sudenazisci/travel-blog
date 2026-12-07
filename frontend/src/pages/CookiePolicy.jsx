@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 const CookiePolicy = () => {
     return (
         <div className="min-h-screen bg-amber-50/50 font-sans text-gray-700 overflow-hidden relative selection:bg-amber-100">
-            <SEO title="Çerez Politikası" description="Çerezler (cookies) hakkında tatlı ve kısa bir bilgilendirme." />
+            <SEO path="/cookie-policy" title="Çerez Politikası" description="Çerezler (cookies) hakkında tatlı ve kısa bir bilgilendirme." />
             <Navbar />
 
             {/* Dynamic Background - Travel Theme: Tropical Beach */}

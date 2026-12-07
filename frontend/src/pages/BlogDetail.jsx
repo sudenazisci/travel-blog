@@ -4,10 +4,10 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import axios from 'axios';
 import { useParams, Link } from 'react-router-dom';
-import SEO from '../components/SEO';
+import SEO, { SITE_URL, SITE_NAME, absoluteUrl, toPlainDescription } from '../components/SEO';
 import AdBanner from '../components/AdBanner';
 import BeachLoader from '../components/BeachLoader';
-import { Calendar, Share2, Copy, Check, ArrowLeft, MessageCircle, Twitter, Facebook, Linkedin } from 'lucide-react';
+import { Calendar, Share2, Copy, Check, ArrowLeft, ArrowUp, MessageCircle, Twitter, Facebook, Linkedin } from 'lucide-react';
 import { fetchSnapshot } from '../cache';
 
 // Public, published-post cache. Never stores drafts or anything fetched with admin credentials.
@@ -49,7 +49,101 @@ const clearCache = (id) => {
     try { localStorage.removeItem(CACHE_PREFIX + id); } catch { /* ignore */ }
 };
 
+// İnce okuma ilerleme çubuğu: sayfanın ne kadarının okunduğunu üstte gösterir
+const ReadingProgress = () => {
+    const ref = React.useRef(null);
+    useEffect(() => {
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            const el = document.documentElement;
+            const max = el.scrollHeight - window.innerHeight;
+            const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+            if (ref.current) ref.current.style.transform = `scaleX(${ratio})`;
+        };
+        const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+        update();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+            if (frame) cancelAnimationFrame(frame);
+        };
+    }, []);
+    return <div ref={ref} className="reading-progress" aria-hidden="true" />;
+};
+
+// Okuyucu tercihleri (punto + sayfa tonu) tarayıcıda saklanır, her yazıda aynı kalır
+const READER_KEY = 'ceylanme_reader_prefs';
+const READER_SIZES = [
+    { id: 's', label: 'Küçük yazı', text: 'A', cls: 'text-[11px]' },
+    { id: 'm', label: 'Orta yazı', text: 'A', cls: 'text-[14px]' },
+    { id: 'l', label: 'Büyük yazı', text: 'A', cls: 'text-[17px]' },
+];
+const READER_TONES = [
+    { id: 'paper', label: 'Kâğıt', swatch: '#FBF9F5' },
+    { id: 'sepia', label: 'Sepya', swatch: '#F3EAD8' },
+    { id: 'night', label: 'Gece', swatch: '#1F1D1B' },
+];
+const readReaderPrefs = () => {
+    try {
+        const p = JSON.parse(localStorage.getItem(READER_KEY) || '{}');
+        return {
+            size: READER_SIZES.some((s) => s.id === p.size) ? p.size : 'm',
+            tone: READER_TONES.some((t) => t.id === p.tone) ? p.tone : 'paper',
+        };
+    } catch { return { size: 'm', tone: 'paper' }; }
+};
+
+const ReaderToolbar = ({ prefs, onChange }) => (
+    <div className="reader-toolbar flex flex-wrap items-center justify-between gap-3 pb-5 mb-7 border-b border-[#1A1918]/10 font-mono text-[10px] uppercase tracking-[0.2em] text-[#78746D]">
+        <div className="flex items-center gap-2" role="group" aria-label="Yazı boyutu">
+            <span className="mr-1">Yazı</span>
+            {READER_SIZES.map((s) => (
+                <button key={s.id} type="button" className={`reader-btn ${s.cls}`} aria-label={s.label} title={s.label}
+                    aria-pressed={prefs.size === s.id} onClick={() => onChange({ ...prefs, size: s.id })}>
+                    {s.text}
+                </button>
+            ))}
+        </div>
+        <div className="flex items-center gap-2" role="group" aria-label="Sayfa tonu">
+            <span className="mr-1">Sayfa</span>
+            {READER_TONES.map((t) => (
+                <button key={t.id} type="button" className="reader-btn gap-1.5" aria-label={`${t.label} sayfa`} title={t.label}
+                    aria-pressed={prefs.tone === t.id} onClick={() => onChange({ ...prefs, tone: t.id })}>
+                    <span className="reader-swatch" style={{ background: t.swatch }} />
+                    <span className="hidden sm:inline">{t.label}</span>
+                </button>
+            ))}
+        </div>
+    </div>
+);
+
+// Uzun yazılarda başa dönmek için küçük buton
+const BackToTop = () => {
+    const [visible, setVisible] = useState(false);
+    useEffect(() => {
+        const onScroll = () => setVisible(window.scrollY > 900);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+    return (
+        <button type="button" aria-label="Sayfanın başına dön" title="Başa dön"
+            className={`back-to-top ${visible ? 'is-visible' : ''}`}
+            onClick={() => window.scrollTo({ top: 0 })}>
+            <ArrowUp size={18} />
+        </button>
+    );
+};
+
 const BlogDetail = () => {
+    const [readerPrefs, setReaderPrefs] = useState(readReaderPrefs);
+    const updateReaderPrefs = (next) => {
+        setReaderPrefs(next);
+        try { localStorage.setItem(READER_KEY, JSON.stringify(next)); } catch { /* yoksay */ }
+    };
     const { id } = useParams();
     const [blog, setBlog] = useState(() => readCache(id));
     const [allBlogs, setAllBlogs] = useState([]);
@@ -173,32 +267,75 @@ const BlogDetail = () => {
     const prevPost = currentIndex > 0 ? allBlogs[currentIndex - 1] : null;
     const nextPost = (currentIndex >= 0 && currentIndex < allBlogs.length - 1) ? allBlogs[currentIndex + 1] : null;
 
+    // Yaklaşık okuma süresi (dakikada ~200 kelime)
+    const wordCount = String(blog.content || '').replace(/<[^>]*>?/gm, ' ').split(/\s+/).filter(Boolean).length;
+    const readingMinutes = Math.max(1, Math.round(wordCount / 200));
+
     const pageUrl = encodeURIComponent(window.location.href);
     const pageTitle = encodeURIComponent(blog.title);
 
-    const schema = {
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        "headline": blog.title,
-        "image": [blog.image],
-        "datePublished": blog.createdAt,
-        "dateModified": blog.updatedAt || blog.createdAt,
-        "author": [{
-            "@type": "Person",
-            "name": "Ceylan",
-            "url": window.location.href
-        }]
-    };
+    // Google için yapılandırılmış veri: yazı (BlogPosting) + içerik yolu (BreadcrumbList)
+    const canonicalPath = `/blog/${blog._id || id}`;
+    const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+    const coverImage = blog.image ? absoluteUrl(blog.image.startsWith('http') || blog.image.startsWith('/') ? blog.image : `/${blog.image}`) : '';
+    const seoDescription = blog.metaDescription || toPlainDescription(blog.content);
+    const destObj = blog.destination && typeof blog.destination === 'object' ? blog.destination : null;
+    const schema = [
+        {
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "mainEntityOfPage": { "@type": "WebPage", "@id": canonicalUrl },
+            "url": canonicalUrl,
+            "headline": String(blog.title || '').slice(0, 110),
+            "description": seoDescription,
+            ...(coverImage ? { "image": [coverImage] } : {}),
+            "datePublished": blog.createdAt,
+            "dateModified": blog.updatedAt || blog.createdAt,
+            "inLanguage": "tr-TR",
+            ...(destObj && destObj.name ? { "about": { "@type": "Place", "name": destObj.name } } : {}),
+            "author": [{ "@type": "Person", "name": "Ceylan", "url": `${SITE_URL}/about` }],
+            "publisher": {
+                "@type": "Organization",
+                "name": SITE_NAME,
+                "url": `${SITE_URL}/`,
+                "logo": { "@type": "ImageObject", "url": `${SITE_URL}/icon-512.png` }
+            }
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                { "@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": `${SITE_URL}/` },
+                ...(destObj && destObj._id && destObj.name
+                    ? [{ "@type": "ListItem", "position": 2, "name": destObj.name, "item": `${SITE_URL}/destination/${destObj._id}` }]
+                    : []),
+                { "@type": "ListItem", "position": destObj && destObj._id && destObj.name ? 3 : 2, "name": blog.title, "item": canonicalUrl }
+            ]
+        }
+    ];
+
+    // Yazı içindeki alt metni olmayan görsellere yazı başlığını alt metin olarak ekler
+    // (Google Görseller ve erişilebilirlik için). Görünümü değiştirmez.
+    const contentHtml = String(blog.content || '').replace(/<img\b(?![^>]*\balt\s*=)([^>]*)>/gi, (m, attrs) => {
+        const safeAlt = String(blog.title || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        return `<img alt="${safeAlt}"${attrs}>`;
+    });
 
     return (
         <div className="bg-[#FBF9F5] text-[#1A1918] min-h-screen flex flex-col justify-between selection:bg-[#A34828]/15 selection:text-[#1A1918]">
             <div>
                 <SEO
                     title={blog.metaTitle || blog.title}
-                    description={blog.metaDescription || (blog.content ? blog.content.replace(/<[^>]*>?/gm, '').substring(0, 160) : '')}
-                    image={blog.image}
+                    description={seoDescription}
+                    image={coverImage}
+                    path={canonicalPath}
+                    type="article"
+                    publishedTime={blog.createdAt}
+                    modifiedTime={blog.updatedAt || blog.createdAt}
                     schema={schema}
                 />
+                <ReadingProgress />
+                <BackToTop />
                 <Navbar />
 
                 <main className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 w-full">
@@ -238,13 +375,17 @@ const BlogDetail = () => {
                                 </p>
                             )}
 
-                            <div className="flex items-center justify-center gap-6 font-mono text-xs text-[#78746D] uppercase tracking-wider pt-2 border-t border-b border-[#1A1918]/10 py-3">
+                            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:gap-x-6 font-mono text-xs text-[#78746D] uppercase tracking-wider pt-2 border-t border-b border-[#1A1918]/10 py-3">
                                 <div className="flex items-center gap-2">
                                     <Calendar size={13} className="text-[#A34828]" />
                                     <time dateTime={blog.createdAt}>
                                         {new Date(blog.createdAt).toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' })}
                                     </time>
                                 </div>
+
+                                <span>•</span>
+
+                                <span>{readingMinutes} dk okuma</span>
 
                                 <span>•</span>
 
@@ -274,13 +415,14 @@ const BlogDetail = () => {
                         )}
 
                         {/* Content & In-Article Sponsorship Banner */}
-                        <div className="bg-[#FBF9F5] border border-[#1A1918]/12 rounded-sm px-5 py-7 sm:px-10 sm:py-10 shadow-sm my-8 relative overflow-hidden">
+                        <div className={`reader-surface reader-tone-${readerPrefs.tone} bg-[#FBF9F5] sm:border border-[#1A1918]/12 rounded-sm px-1 py-7 sm:px-10 sm:py-10 sm:shadow-sm my-8 relative overflow-hidden`}>
                             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#A34828] via-[#1A1918] to-[#A34828]"></div>
 
-                            <div className="mx-auto blog-content-editorial first-letter-dropcap">
+                            <div className={`mx-auto blog-content-editorial first-letter-dropcap reader-size-${readerPrefs.size}`}>
+                                <ReaderToolbar prefs={readerPrefs} onChange={updateReaderPrefs} />
                                 <div
                                     className="blog-content-body"
-                                    dangerouslySetInnerHTML={{ __html: blog.content }}
+                                    dangerouslySetInnerHTML={{ __html: contentHtml }}
                                 />
 
                                 {/* In-Article Sponsorship Box Corner */}

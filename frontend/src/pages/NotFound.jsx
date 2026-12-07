@@ -7,7 +7,7 @@ import Footer from '../components/Footer';
 const NotFound = () => {
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col">
-            <SEO title="Sayfa Bulunamadı - 404" description="Aradığınız sayfa bulunamadı." />
+            <SEO title="Sayfa Bulunamadı - 404" description="Aradığınız sayfa bulunamadı." noindex />
             <Navbar />
             <div className="flex-grow flex flex-col items-center justify-center text-center px-4">
                 <div className="relative mb-8">

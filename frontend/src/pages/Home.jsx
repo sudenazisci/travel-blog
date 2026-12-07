@@ -5,7 +5,7 @@ import Footer from '../components/Footer';
 import axios from 'axios';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Calendar, ArrowRight, Instagram, Youtube, Megaphone } from 'lucide-react';
-import SEO from '../components/SEO';
+import SEO, { SITE_URL, SITE_NAME } from '../components/SEO';
 import FeaturedBlogSlider from '../components/FeaturedBlogSlider';
 const WorldMap = React.lazy(() => import('../components/WorldMap'));
 import { getCachedData, setCachedData, sharedGet, fetchSnapshot, STORAGE_KEYS } from '../cache';
@@ -35,6 +35,7 @@ const Home = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const searchQuery = new URLSearchParams(location.search).get('search') || '';
+    const currentPage = parseInt(new URLSearchParams(location.search).get('page')) || 1;
 
     const handlePageChange = (newPage) => {
         if (newPage >= 1 && newPage <= pagination.totalPages) {
@@ -142,8 +143,36 @@ const Home = () => {
     return (
         <div className="min-h-screen bg-[#FBF9F5] text-[#1A1918] selection:bg-[#A34828]/15 selection:text-[#1A1918]">
             <SEO
-                title={settings?.siteTitle || "Ana Sayfa — Ceylan.m.e."}
-                description={settings?.heroSubtitle || "Kişisel seyahat günlüğü ve rota rehberi"}
+                title={settings?.siteTitle && settings.siteTitle.length > 20 ? settings.siteTitle : "Ceylan.m.e — Kişisel Seyahat Günlüğü & Rota Rehberi"}
+                description={settings?.heroSubtitle || "Dünyanın dört bir yanından özenle hazırlanmış seyahat rotaları, şehir rehberleri ve özgün gezi günlükleri."}
+                path={currentPage > 1 ? `/?page=${currentPage}` : '/'}
+                noindex={!!searchQuery}
+                schema={[
+                    {
+                        "@context": "https://schema.org",
+                        "@type": "WebSite",
+                        "name": SITE_NAME,
+                        "alternateName": "Ceylan.m.e Seyahat Günlüğü",
+                        "url": `${SITE_URL}/`,
+                        "inLanguage": "tr-TR",
+                        "potentialAction": {
+                            "@type": "SearchAction",
+                            "target": { "@type": "EntryPoint", "urlTemplate": `${SITE_URL}/?search={search_term_string}` },
+                            "query-input": "required name=search_term_string"
+                        }
+                    },
+                    {
+                        "@context": "https://schema.org",
+                        "@type": "Organization",
+                        "name": SITE_NAME,
+                        "url": `${SITE_URL}/`,
+                        "logo": `${SITE_URL}/icon-512.png`,
+                        "sameAs": [
+                            "https://www.instagram.com/ceylan.m.e/",
+                            settings?.youtubeUrl || "https://www.youtube.com/@Ceylan.m.e"
+                        ]
+                    }
+                ]}
             />
             <Navbar />
 

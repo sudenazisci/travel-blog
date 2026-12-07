@@ -9,6 +9,7 @@ const AdvertisingPolicy = () => {
     return (
         <div className="bg-[#faf8f5] min-h-screen flex flex-col justify-between font-sans text-stone-800">
             <SEO 
+                path="/advertising-policy"
                 title="Reklam ve İş Birliği Politikası - Ceylan.m.e"
                 description="Ceylan.m.e seyahat blogu reklam ilkeleri, sponsorlu içerik şeffaflığı ve Google AdSense standartları."
             />

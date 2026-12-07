@@ -5,6 +5,7 @@ import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import SEO, { SITE_URL } from '../components/SEO';
 
 // Avrupa için ana ve yedek görsel adresleri
 const EUROPE_IMAGE =
@@ -155,6 +156,32 @@ const DestinationPage = () => {
 
     return (
         <div className="min-h-screen bg-[#FBF9F5] text-[#1A1918] flex flex-col justify-between selection:bg-[#A34828]/15 selection:text-[#1A1918]">
+            <SEO
+                title={`${destination.name} Gezi Rehberi ve Rota Yazıları`}
+                description={destination.description || `${destination.name} gezi rehberi: gezilecek yerler, rota önerileri ve seyahat yazıları.`}
+                image={destination.image}
+                path={`/destination/${destination._id}`}
+                schema={[
+                    {
+                        "@context": "https://schema.org",
+                        "@type": "CollectionPage",
+                        "name": `${destination.name} Gezi Rehberi`,
+                        "url": `${SITE_URL}/destination/${destination._id}`,
+                        "inLanguage": "tr-TR",
+                        "about": { "@type": "Place", "name": destination.name },
+                        "hasPart": blogs.slice(0, 30).map((b) => ({ "@type": "BlogPosting", "headline": b.title, "url": `${SITE_URL}/blog/${b._id}` }))
+                    },
+                    {
+                        "@context": "https://schema.org",
+                        "@type": "BreadcrumbList",
+                        "itemListElement": [
+                            { "@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": `${SITE_URL}/` },
+                            { "@type": "ListItem", "position": 2, "name": "Rotalar", "item": `${SITE_URL}/destinations` },
+                            { "@type": "ListItem", "position": 3, "name": destination.name, "item": `${SITE_URL}/destination/${destination._id}` }
+                        ]
+                    }
+                ]}
+            />
             <Navbar />
 
             <main className="flex-grow">
