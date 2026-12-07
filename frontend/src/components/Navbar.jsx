@@ -3,7 +3,7 @@ import API_BASE from '../api';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { ChevronDown, Instagram, Youtube, Plane, ArrowUpRight, Search, X } from 'lucide-react';
+import { ChevronDown, Instagram, Youtube, Plane, ArrowUpRight, Search, X, Compass } from 'lucide-react';
 import { getCachedData, setCachedData, sharedGet, STORAGE_KEYS, DEFAULT_STATIC_REGIONS } from '../cache';
 
 const Navbar = () => {
@@ -171,7 +171,7 @@ const Navbar = () => {
 
     const closeMobile = () => setIsMobileMenuOpen(false);
 
-    const MNAV = (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mnav')) || 'h';
+    const MNAV = (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mnav')) || 'i';
     const menuLines = (color = 'currentColor') => (
         <span className="flex flex-col items-end gap-[4px]" aria-hidden="true">
             <span className="block h-[1.5px] w-[16px] rounded-full" style={{ background: color }} />
@@ -184,6 +184,86 @@ const Navbar = () => {
         </Link>
     );
     const mobileHeader = () => {
+        if (MNAV === 'i') {
+            // Hikâye halkaları: üstte ince logo satırı; altında her bölge için fotoğraflı yuvarlak halkalar
+            // (telefon kullanıcılarının hemen tanıdığı "hikâye" düzeni). Halkaya dokununca bölgeye gider.
+            const regionImage = (r) => r.image || getChildren(r._id).find(c => c.image)?.image || null;
+            return (
+                <>
+                    <header className={`lg:hidden fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top)] transition-[transform,box-shadow] duration-500 bg-[#FBF9F5]/92 backdrop-blur-md ${hideHeader ? '-translate-y-full' : ''} ${isScrolled ? 'shadow-[0_10px_26px_-22px_rgba(26,25,24,0.7)]' : ''}`}>
+                        <div className="relative h-[54px] px-3 flex items-center justify-between">
+                            <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="w-10 h-10 flex flex-col items-center justify-center gap-[5px] text-[#1A1918]">
+                                <span className="block h-[1.5px] w-[20px] bg-current rounded-full" />
+                                <span className="block h-[1.5px] w-[20px] bg-current rounded-full" />
+                                <span className="block h-[1.5px] w-[20px] bg-current rounded-full" />
+                            </button>
+                            <Link to="/" aria-label={siteTitle} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                                <img src="/logo-transparent.png" alt={siteTitle} className="h-9 w-auto select-none" draggable="false" />
+                            </Link>
+                            <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-10 h-10 flex items-center justify-center text-[#1A1918]">
+                                <Search size={19} strokeWidth={1.6} />
+                            </button>
+                        </div>
+                    </header>
+                    <div className="lg:hidden h-[calc(54px+env(safe-area-inset-top))]" aria-hidden="true" />
+                    <nav aria-label="Bölgeler" className="lg:hidden overflow-x-auto no-scrollbar">
+                        <div className="flex gap-3.5 px-4 pt-2 pb-3">
+                            <Link to="/destinations" className="shrink-0 w-[64px] flex flex-col items-center gap-1.5">
+                                <span className="w-[60px] h-[60px] rounded-full p-[2px] bg-[conic-gradient(from_200deg,#A34828,#C9A24B,#A34828)]">
+                                    <span className="w-full h-full rounded-full bg-[#F4F0E8] border-2 border-[#FBF9F5] flex items-center justify-center text-[#A34828]">
+                                        <Compass size={22} strokeWidth={1.5} />
+                                    </span>
+                                </span>
+                                <span className="font-sans text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#1A1918] whitespace-nowrap">Tümü</span>
+                            </Link>
+                            {regionMenuItems.map(r => {
+                                const img = regionImage(r);
+                                const on = activeKey === r._id;
+                                return (
+                                    <Link key={r._id} to={`/destination/${r._id}`} className="shrink-0 w-[64px] flex flex-col items-center gap-1.5">
+                                        <span className={`w-[60px] h-[60px] rounded-full p-[2px] ${on ? 'bg-[#1A1918]' : 'bg-[conic-gradient(from_200deg,#A34828,#C9A24B,#A34828)]'}`}>
+                                            <span className="block w-full h-full rounded-full border-2 border-[#FBF9F5] overflow-hidden bg-[#E9E1D3]">
+                                                {img
+                                                    ? <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" />
+                                                    : <span className="w-full h-full flex items-center justify-center italic text-[18px] text-[#A34828]">{r.name?.charAt(0)}</span>}
+                                            </span>
+                                        </span>
+                                        <span className="font-sans text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#1A1918] whitespace-nowrap max-w-[72px] truncate">{r.name}</span>
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </nav>
+                </>
+            );
+        }
+        if (MNAV === 'j') {
+            // Renk bloğu: kiremit renkli, altı yuvarlatılmış bir başlık; logo krem rengine dönüşür.
+            return (
+                <>
+                    <header className={`lg:hidden fixed top-0 inset-x-0 z-50 transition-transform duration-500 ${hideHeader ? '-translate-y-full' : ''}`}>
+                        <div className="relative bg-[#A34828] text-[#FBF9F5] rounded-b-[22px] pt-[env(safe-area-inset-top)] shadow-[0_14px_30px_-18px_rgba(163,72,40,0.9)]">
+                            <div className="relative h-[60px] px-4 flex items-center justify-between">
+                                <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="h-10 flex items-center gap-2.5">
+                                    <span className="flex flex-col gap-[5px]" aria-hidden="true">
+                                        <span className="block h-[1.5px] w-[20px] bg-current rounded-full" />
+                                        <span className="block h-[1.5px] w-[14px] bg-current rounded-full" />
+                                    </span>
+                                    <span className="font-sans text-[10px] font-bold uppercase tracking-[0.22em]">Menü</span>
+                                </button>
+                                <Link to="/" aria-label={siteTitle} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                                    <img src="/logo-transparent.png" alt={siteTitle} className="h-9 w-auto select-none brightness-0 invert opacity-95" draggable="false" />
+                                </Link>
+                                <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-10 h-10 -mr-2 flex items-center justify-center">
+                                    <Search size={18} strokeWidth={1.6} />
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+                    <div className="lg:hidden h-[calc(72px+env(safe-area-inset-top))]" aria-hidden="true" />
+                </>
+            );
+        }
         if (MNAV === 'h') {
             // İnce çizgi: logodaki ince yazı ve altın yıldızla uyumlu. Kalın düğme yok;
             // solda italik "Menü" (altın yıldız ve ince alt çizgi), ortada logo, sağda italik "Ara".
