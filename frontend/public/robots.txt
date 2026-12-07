@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /yonetim-gizli-giris
 
-Sitemap: https://www.ceylanme.com/sitemap.xml
+Sitemap: https://ceylanme.com/sitemap.xml

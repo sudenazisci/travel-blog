@@ -1,6 +1,9 @@
 // Google kimlikleri. Boş bırakılan servis siteye hiç eklenmez.
 // Vercel'de aynı isimli ortam değişkeni (VITE_...) tanımlanırsa o değer kullanılır.
 export const siteIds = {
+    // Sitenin asıl (kanonik) adresi. Google'a her sayfanın tek doğru adresi olarak bu bildirilir.
+    // Sonunda / olmadan yazın. www'lu/www'suz seçimi Vercel'deki ana alan adıyla aynı olmalı.
+    siteUrl: (process.env.VITE_SITE_URL || 'https://ceylanme.com').trim().replace(/\/+$/, ''),
     // Google Analytics 4 ölçüm kimliği, örn: G-ABC123XYZ9
     gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || 'G-9GLGHX7Z8Y',
     // Google Tag Manager kapsayıcı kimliği, örn: GTM-ABC1234

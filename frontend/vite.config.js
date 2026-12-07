@@ -88,6 +88,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 export default defineConfig({
   plugins: [react(), googleTags()],
   define: {
+    __SITE_URL__: JSON.stringify(siteIds.siteUrl),
     __ADSENSE_CLIENT__: JSON.stringify(ADS_RE.test(siteIds.adsenseClient) ? siteIds.adsenseClient : ''),
   },
   server: {

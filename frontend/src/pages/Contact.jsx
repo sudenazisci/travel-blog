@@ -27,6 +27,7 @@ const Contact = () => {
     return (
         <div className="min-h-screen bg-[#FBF9F5] text-[#1A1918] flex flex-col justify-between font-sans selection:bg-[#A34828]/15 selection:text-[#1A1918]">
             <SEO 
+                path="/contact"
                 title="İletişim — Ceylan.m.e" 
                 description="Ceylan.m.e seyahat günlüğü ile iletişime geçin. Rota önerileri, marka iş birlikleri ve seyahat projeleriniz için doğrudan kanallar." 
             />

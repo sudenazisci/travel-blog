@@ -3,6 +3,7 @@ import API_BASE from '../api';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../components/Navbar';
+import SEO from '../components/SEO';
 
 const DestinationDetail = () => {
     const { id } = useParams();
@@ -36,6 +37,12 @@ const DestinationDetail = () => {
 
     return (
         <div className="min-h-screen bg-white">
+            <SEO
+                title={`${destination.name} Gezi Rehberi ve Rota Yazıları`}
+                description={destination.description}
+                image={destination.image}
+                path={`/destination/${destination._id}`}
+            />
             <Navbar />
 
             {/* Hero Header */}

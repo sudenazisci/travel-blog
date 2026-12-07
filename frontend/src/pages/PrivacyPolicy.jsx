@@ -8,7 +8,7 @@ import { motion } from 'motion/react';
 const PrivacyPolicy = () => {
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-gray-700 overflow-hidden relative selection:bg-blue-100">
-            <SEO title="Gizlilik Politikası" description="Ceylan.m.e gizlilik politikası: Google Analytics, Google AdSense, çerezler ve KVKK kapsamındaki haklarınız." />
+            <SEO path="/privacy-policy" title="Gizlilik Politikası" description="Ceylan.m.e gizlilik politikası: Google Analytics, Google AdSense, çerezler ve KVKK kapsamındaki haklarınız." />
             <Navbar />
 
             {/* Dynamic Background - Travel Theme: Sky & Ocean */}

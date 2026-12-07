@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 const TermsOfService = () => {
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-gray-700 overflow-hidden relative selection:bg-purple-100">
-            <SEO title="Kullanım Şartları" description="Ceylan.m.e kullanım koşulları." />
+            <SEO path="/terms-of-service" title="Kullanım Şartları" description="Ceylan.m.e kullanım koşulları." />
             <Navbar />
 
             {/* Dynamic Background - Travel Theme: Sunset Adventure */}
