@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 import API_BASE from '../api';
 
@@ -11,18 +11,11 @@ const FeaturedBlogSlider = ({ blogs = [], featuredBlogs = [] }) => {
 
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isHovered, setIsHovered] = useState(false);
+    const reduceMotion = useReducedMotion();
     const touchStartX = useRef(0);
     const touchEndX = useRef(0);
 
-    useEffect(() => {
-        if (items.length <= 1 || isHovered) return;
-
-        const timer = setInterval(() => {
-            setCurrentIndex(prev => (prev + 1) % items.length);
-        }, 6000);
-
-        return () => clearInterval(timer);
-    }, [items.length, isHovered]);
+    const SLIDE_MS = 6500;
 
     if (!items || items.length === 0) {
         return (
@@ -96,8 +89,8 @@ const FeaturedBlogSlider = ({ blogs = [], featuredBlogs = [] }) => {
     return (
         <section 
             className="w-full mb-10 select-none"
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setIsHovered(true); }}
+            onPointerLeave={(e) => { if (e.pointerType === 'mouse') setIsHovered(false); }}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
@@ -115,20 +108,25 @@ const FeaturedBlogSlider = ({ blogs = [], featuredBlogs = [] }) => {
             {/* Compact Slider Container */}
             <div className="relative w-full h-[360px] sm:h-[400px] lg:h-[440px] overflow-hidden bg-[#1A1918] group">
                 
-                <AnimatePresence mode="wait" initial={false}>
+                <AnimatePresence initial={false}>
                     <motion.div
                         key={currentSlide._id || currentIndex}
-                        initial={{ opacity: 1 }}
+                        initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.3, ease: [0.25, 1, 0.5, 1] }}
+                        transition={{ duration: 0.9, ease: [0.25, 1, 0.5, 1] }}
                         className="absolute inset-0 z-10"
                     >
-                        <div 
-                            className="absolute inset-0 bg-cover bg-center transition-transform duration-[10s] ease-out transform group-hover:scale-105"
+                        {/* Yavaş yakınlaşan kapak fotoğrafı (Ken Burns) */}
+                        <motion.div
+                            className="absolute inset-0 bg-cover bg-center will-change-transform"
+                            initial={{ scale: reduceMotion ? 1 : 1.02 }}
+                            animate={{ scale: reduceMotion ? 1 : 1.14 }}
+                            transition={{ duration: (SLIDE_MS / 1000) + 3, ease: 'linear' }}
                             style={{
                                 backgroundImage: `url('${getImageUrl(currentSlide.image)}')`,
-                                backgroundPosition: `center ${currentSlide.imagePosition || '50%'}`
+                                backgroundPosition: `center ${currentSlide.imagePosition || '50%'}`,
+                                transformOrigin: currentIndex % 2 ? '30% 40%' : '70% 60%'
                             }}
                         >
                             <img
@@ -138,8 +136,9 @@ const FeaturedBlogSlider = ({ blogs = [], featuredBlogs = [] }) => {
                                 fetchpriority="high"
                                 className="hidden"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#1A1918] via-[#1A1918]/50 to-transparent"></div>
-                        </div>
+                        </motion.div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#1A1918] via-[#1A1918]/45 to-transparent"></div>
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#1A1918]/40 to-transparent"></div>
 
                         {/* Content Overlay */}
                         <div className="relative z-20 h-full max-w-7xl mx-auto px-6 sm:px-10 pb-8 sm:pb-10 flex flex-col justify-end text-white">
@@ -147,25 +146,50 @@ const FeaturedBlogSlider = ({ blogs = [], featuredBlogs = [] }) => {
                             <div className="space-y-2.5 max-w-2xl">
                                 {/* Tag */}
                                 {(currentSlide.destination || currentSlide.category) && (
-                                    <span className="font-sans text-[10px] font-bold text-[#A34828] bg-[#FBF9F5] px-2.5 py-0.5 uppercase tracking-[0.2em] inline-block">
+                                    <motion.span
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ duration: 0.5, delay: 0.15 }}
+                                        className="font-sans text-[10px] font-bold text-[#A34828] bg-[#FBF9F5] px-2.5 py-0.5 uppercase tracking-[0.2em] inline-block">
                                         {currentSlide.destination?.name || currentSlide.category || 'Öne Çıkan'}
-                                    </span>
+                                    </motion.span>
                                 )}
 
                                 {/* Headline */}
                                 <h1 className="font-serif text-2xl sm:text-4xl lg:text-4xl font-normal leading-tight text-white tracking-tight">
-                                    <Link to={blogLink} className="hover:text-[#F4F0E8] transition-colors">
-                                        {currentSlide.title}
+                                    <Link to={blogLink} className="hover:text-[#F4F0E8] transition-colors" aria-label={currentSlide.title}>
+                                        {String(currentSlide.title || '').split(' ').map((word, i) => (
+                                            <span key={i} aria-hidden="true" className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
+                                                <motion.span
+                                                    className="inline-block"
+                                                    initial={{ y: '110%' }}
+                                                    animate={{ y: '0%' }}
+                                                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.25 + i * 0.05 }}
+                                                >
+                                                    {word}{'\u00A0'}
+                                                </motion.span>
+                                            </span>
+                                        ))}
                                     </Link>
                                 </h1>
 
                                 {/* Excerpt */}
-                                <p className="font-sans text-xs sm:text-sm text-[#FBF9F5]/80 font-light leading-relaxed line-clamp-2">
+                                <motion.p
+                                    initial={{ opacity: 0, y: 12 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.6, delay: 0.55 }}
+                                    className="font-sans text-xs sm:text-sm text-[#FBF9F5]/80 font-light leading-relaxed line-clamp-2"
+                                >
                                     {getExcerpt(currentSlide)}
-                                </p>
+                                </motion.p>
 
                                 {/* Action Button */}
-                                <div className="pt-1">
+                                <motion.div
+                                    className="pt-1"
+                                    initial={{ opacity: 0, y: 12 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.6, delay: 0.7 }}
+                                >
                                     <Link
                                         to={blogLink}
                                         className="inline-flex items-center gap-2 bg-[#FBF9F5] text-[#1A1918] px-5 py-2 font-sans text-xs font-bold uppercase tracking-widest hover:bg-[#A34828] hover:text-white transition-all duration-300 group/btn"
@@ -173,7 +197,7 @@ const FeaturedBlogSlider = ({ blogs = [], featuredBlogs = [] }) => {
                                         <span>Hikayeyi Oku</span>
                                         <ArrowRight size={12} className="transform group-hover/btn:translate-x-1 transition-transform" />
                                     </Link>
-                                </div>
+                                </motion.div>
 
                             </div>
 
@@ -181,6 +205,34 @@ const FeaturedBlogSlider = ({ blogs = [], featuredBlogs = [] }) => {
 
                     </motion.div>
                 </AnimatePresence>
+
+                {/* Slayt süre çizgileri: dolan çizgi bir sonraki slayta geçişi gösterir */}
+                {items.length > 1 && (
+                    <div className="absolute top-0 left-0 right-0 z-30 flex gap-1.5 px-4 sm:px-6 pt-3 sm:pt-4">
+                        {items.map((it, i) => (
+                            <button
+                                key={it._id || i}
+                                type="button"
+                                onClick={() => setCurrentIndex(i)}
+                                aria-label={`${i + 1}. slayta git`}
+                                aria-current={i === currentIndex}
+                                className="flex-1 py-2 -my-2 cursor-pointer group/seg"
+                            >
+                                <span className="block h-[2px] bg-[#FBF9F5]/30 group-hover/seg:bg-[#FBF9F5]/50 overflow-hidden transition-colors">
+                                    {i < currentIndex && <span className="block h-full bg-[#FBF9F5]" />}
+                                    {i === currentIndex && (
+                                        <span
+                                            key={currentIndex}
+                                            className="slide-progress block h-full bg-[#FBF9F5]"
+                                            style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: isHovered ? 'paused' : 'running' }}
+                                            onAnimationEnd={nextSlide}
+                                        />
+                                    )}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                )}
 
                 {/* Arrow Buttons */}
                 {items.length > 1 && (

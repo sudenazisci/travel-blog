@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import API_BASE from '../api';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -9,16 +9,17 @@ import { Plus, Minus } from 'lucide-react';
 import { getCachedData, sharedGet, STORAGE_KEYS } from '../cache';
 
 // Custom Marker Generator
-const createCustomMarker = (image, name) => {
+const createCustomMarker = (image, name, index = 0) => {
     const imageUrl = image || 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=80';
     return L.divIcon({
         className: 'custom-thumbnail-marker',
         html: `
-            <div class="relative flex flex-col items-center group cursor-pointer touch-manipulation">
+            <div class="pin-drop relative flex flex-col items-center group cursor-pointer touch-manipulation" style="--pin-delay:${Math.min(index * 0.09, 2.4).toFixed(2)}s">
                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#1A1918] border-2 border-[#A34828] shadow-md overflow-hidden hover:scale-110 transition-transform duration-200 flex items-center justify-center relative">
                     <img src="${imageUrl}" class="w-full h-full object-cover" alt="${name}" onerror="this.src='https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=80'"/>
                 </div>
                 <div class="w-1.5 h-1.5 rounded-full bg-[#A34828] mt-0.5"></div>
+                <span class="pin-ring"></span>
                 <div class="absolute bottom-9 bg-[#1A1918] text-[#FBF9F5] font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
                     ${name}
                 </div>
@@ -83,6 +84,23 @@ const WorldMap = ({ settings }) => {
         return Array.isArray(stored) ? stored : [];
     });
     const [panTarget, setPanTarget] = useState(null);
+    const wrapRef = useRef(null);
+    const [pinsReady, setPinsReady] = useState(false);
+
+    // Pinler harita görünür olunca tek tek düşsün
+    useEffect(() => {
+        const el = wrapRef.current;
+        if (!el || pinsReady) return undefined;
+        if (typeof IntersectionObserver === 'undefined') { setPinsReady(true); return undefined; }
+        const io = new IntersectionObserver((entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+                setPinsReady(true);
+                io.disconnect();
+            }
+        }, { threshold: 0.35 });
+        io.observe(el);
+        return () => io.disconnect();
+    }, [pinsReady]);
 
     useEffect(() => {
         let isMounted = true;
@@ -101,7 +119,7 @@ const WorldMap = ({ settings }) => {
     }, []);
 
     return (
-        <div className="w-full bg-[#F4F0E8] overflow-hidden border border-[#1A1918]/15 relative group h-[280px] sm:h-[320px] flex flex-col z-0">
+        <div ref={wrapRef} className={`w-full bg-[#F4F0E8] overflow-hidden border border-[#1A1918]/15 relative group h-[280px] sm:h-[320px] flex flex-col z-0 ${pinsReady ? 'pins-ready' : ''}`}>
 
             {/* Header Layer */}
             <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-[500] pointer-events-none">
@@ -136,11 +154,11 @@ const WorldMap = ({ settings }) => {
                     {/* Custom Zoom Buttons (+ / -) */}
                     <CustomZoomControls />
 
-                    {destinations.map((dest) => (
+                    {destinations.map((dest, i) => (
                         <Marker
                             key={dest._id}
                             position={[dest.lat || 39.9, dest.lng || 32.8]}
-                            icon={createCustomMarker(dest.image, dest.name)}
+                            icon={createCustomMarker(dest.image, dest.name, i)}
                         >
                             <Popup className="custom-leaflet-popup">
                                 <div 
