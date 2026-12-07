@@ -184,116 +184,17 @@ const Navbar = () => {
         transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.08 + i * 0.045 },
     });
 
-    const activeKey = regionMenuItems.find(r => r._id && location.pathname.includes(r._id))?._id
-        || (isActive('/destinations') ? 'all' : isActive('/about') ? 'about' : (isActive('/contact') || isActive('/iletisim')) ? 'contact' : isActive('/') ? 'home' : null);
-    // Masaüstü menüsündeki tek bir bağlantı: sade yazı, üzerine gelince kiremit renkli alt çizgi çizilir
-    const textItem = (k, label, { to, onClick, hasChildren, isOpen, children } = {}) => {
-        const cls = `nav-link flex items-center gap-1 py-2 font-sans text-[10.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-colors hover:text-[#A34828] ${activeKey === k ? 'is-active text-[#A34828]' : 'text-[#1A1918]'}`;
-        const dropdown = hasChildren !== undefined;
-        return (
-            <div
-                key={k}
-                className="relative"
-                onMouseEnter={dropdown ? () => setOpenRegionId(k) : undefined}
-                onMouseLeave={dropdown ? () => setOpenRegionId(null) : undefined}
-            >
-                {to ? (
-                    <Link to={to} className={cls}>{label}</Link>
-                ) : (
-                    <button onClick={onClick} aria-expanded={hasChildren ? isOpen : undefined} className={`${cls} cursor-pointer`}>
-                        {label}
-                        {hasChildren && <ChevronDown size={10} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />}
-                    </button>
-                )}
-                {children}
-            </div>
-        );
-    };
-
     return (
         <>
-            {/* Masaüstü: logo solda sayfanın üstünde, yanında sade yazı bağlantılar.
-                Arama ve menü kurdelesi (kitap ayracı) sağ üstte sabit durur; mobil ile aynı dil. */}
-            <header className="site-header hidden lg:block relative z-40">
-                <div className="max-w-7xl mx-auto pl-8 pr-[150px] h-[84px] flex items-center justify-between gap-6" ref={dropdownRef}>
-                    <Link to="/" aria-label={siteTitle} className="shrink-0">
-                        <img src="/logo-transparent.png" alt={siteTitle} className="h-[50px] w-auto select-none" draggable="false" />
-                    </Link>
-                    <nav aria-label="Ana menü" className="flex items-center gap-4 xl:gap-7">
-                        {regionMenuItems.map((region) => {
-                            if (!region._id) return null;
-                            const kids = getChildren(region._id);
-                            const hasChildren = kids.length > 0;
-                            const isOpen = openRegionId === region._id;
-                            return textItem(region._id, region.name, {
-                                onClick: () => { setOpenRegionId(null); navigate(`/destination/${region._id}`); },
-                                hasChildren,
-                                isOpen,
-                                children: (
-                                    <AnimatePresence>
-                                        {(isOpen && hasChildren) && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: 10, rotate: -2 }}
-                                                animate={{ opacity: 1, y: 0, rotate: 0 }}
-                                                exit={{ opacity: 0, y: 6 }}
-                                                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                                                style={{ transformOrigin: 'top center' }}
-                                                className="nav-ticket absolute top-[calc(100%+10px)] left-1/2 -translate-x-1/2 min-w-[230px] z-50"
-                                            >
-                                                <div className="flex items-center justify-between px-4 pt-3 pb-2 font-sans text-[9px] font-bold uppercase tracking-[0.25em] text-[#A34828]">
-                                                    <span>Biniş kartı · {region.name}</span>
-                                                    <Plane size={11} aria-hidden="true" />
-                                                </div>
-                                                <div className="border-t border-dashed border-[#1A1918]/25 mx-3" />
-                                                <div className="p-2">
-                                                    {kids.map((child, ci) => (
-                                                        <motion.div key={child._id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2, delay: 0.03 * ci }}>
-                                                            <Link
-                                                                to={`/destination/${child._id}`}
-                                                                onClick={() => setOpenRegionId(null)}
-                                                                className="group/city flex items-center justify-between px-2.5 py-2 font-serif text-base text-[#1A1918] hover:text-[#A34828] hover:bg-[#F4F0E8] transition-colors"
-                                                            >
-                                                                <span>{child.name}</span>
-                                                                <span className="font-sans text-[10px] text-[#A34828] opacity-0 -translate-x-1 group-hover/city:opacity-100 group-hover/city:translate-x-0 transition-all">→</span>
-                                                            </Link>
-                                                        </motion.div>
-                                                    ))}
-                                                </div>
-                                                <Link
-                                                    to={`/destination/${region._id}`}
-                                                    onClick={() => setOpenRegionId(null)}
-                                                    className="block px-4 py-2.5 font-sans text-[10px] font-bold text-[#FBF9F5] bg-[#A34828] hover:bg-[#1A1918] transition-colors uppercase tracking-[0.15em]"
-                                                >
-                                                    Tüm {region.name} rehberleri →
-                                                </Link>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-                                ),
-                            });
-                        })}
-                        {/* Dar masaüstünde bunlar kurdeledeki menüde */}
-                        <div className="hidden xl:contents">
-                            <span className="h-4 w-px bg-[#1A1918]/20" aria-hidden="true" />
-                            {textItem('all', 'Tüm Rotalar', { to: '/destinations' })}
-                        </div>
-                        <div className="hidden min-[1360px]:contents">
-                            {textItem('about', 'Hakkımda', { to: '/about' })}
-                            {textItem('contact', 'İletişim', { to: '/contact' })}
-                        </div>
-                    </nav>
-                </div>
-            </header>
-
-            {/* Mobil: logo solda sayfanın üstünde */}
-            <div className="lg:hidden flex items-center pl-5 pr-28 pt-[calc(16px+env(safe-area-inset-top))] pb-2">
+            {/* Logo solda sayfanın üstünde; telefonda ve masaüstünde aynı. Menü sağ üstteki kitap ayracında. */}
+            <div className="max-w-7xl mx-auto flex items-center pl-5 pr-28 lg:pl-8 lg:pr-[150px] pt-[calc(16px+env(safe-area-inset-top))] lg:pt-[18px] pb-2 lg:pb-3">
                 <Link to="/" aria-label={siteTitle} className="shrink-0">
-                    <img src="/logo-transparent.png" alt={siteTitle} className="h-10 w-auto select-none" draggable="false" />
+                    <img src="/logo-transparent.png" alt={siteTitle} className="h-10 lg:h-[50px] w-auto select-none" draggable="false" />
                 </Link>
             </div>
 
             {/* Arama ve menü kurdelesi: sağ üstten sarkan kiremit bir kitap ayracı. Aşağı kaydırınca yukarı çekilir. */}
-            <div className={`fixed top-0 right-5 lg:right-8 2xl:right-[calc((100vw_-_80rem)/2_+_2rem)] z-50 flex items-start gap-2 lg:gap-3 transition-transform duration-500 ${hideHeader ? '-translate-y-[62%]' : ''}`}>
+            <div className={`fixed top-0 right-5 lg:right-[max(2rem,calc((100vw_-_80rem)/2_+_2rem))] z-50 flex items-start gap-2 lg:gap-3 transition-transform duration-500 ${hideHeader ? '-translate-y-[62%]' : ''}`}>
                 <button
                     onClick={() => setIsSearchOpen(v => !v)}
                     aria-label={isSearchOpen ? 'Aramayı kapat' : 'Yazılarda ara'}
