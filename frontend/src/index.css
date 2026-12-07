@@ -19,6 +19,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* "hidden" body'yi kaydırma kabı yapıp yapışkan menüyü bozuyordu; "clip" taşmayı yine keser */
+  @supports (overflow: clip) {
+    html,
+    body {
+      overflow-x: clip;
+    }
+  }
+
   body {
     font-family: var(--font-body);
     @apply bg-[#FBF9F5] text-[#2D2B29] antialiased selection:bg-[#A34828]/15 selection:text-[#1A1918];
@@ -822,5 +830,87 @@ body * {
   .route-end-dot,
   .flap-status-dot.is-live {
     animation: none;
+  }
+}
+
+/* ==================================================
+   ÜST MENÜ
+   ================================================== */
+
+/* Bağlantı altı çizgisi: üzerine gelince soldan sağa çizilir */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: #A34828;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link:hover::after,
+.nav-link.is-active::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Menü alt çizgisi: ince çizgi + kesikli rota motifi */
+.header-rule {
+  height: 3px;
+  background:
+    linear-gradient(90deg, #A34828 0 8px, transparent 8px 16px) repeat-x 0 2px / 16px 1px,
+    linear-gradient(rgba(26, 25, 24, 0.15), rgba(26, 25, 24, 0.15)) no-repeat 0 0 / 100% 1px;
+  opacity: 0.9;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  pointer-events: none;
+}
+
+.site-header {
+  will-change: transform;
+}
+
+/* Hamburger: üç çizgi X'e dönüşür */
+.burger-lines {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 14px;
+}
+
+.burger-lines > span {
+  position: absolute;
+  left: 0;
+  height: 1.75px;
+  width: 100%;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, width 0.3s ease;
+}
+
+.burger-lines > span:nth-child(1) { top: 0; }
+.burger-lines > span:nth-child(2) { top: 6px; width: 70%; left: auto; right: 0; }
+.burger-lines > span:nth-child(3) { top: 12px; }
+
+.burger:hover .burger-lines > span:nth-child(2) { width: 100%; }
+
+.burger.is-open .burger-lines > span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.burger.is-open .burger-lines > span:nth-child(2) { opacity: 0; }
+.burger.is-open .burger-lines > span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .nav-link::after,
+  .burger-lines > span {
+    transition: none !important;
   }
 }
