@@ -53,13 +53,13 @@ const SplitFlapBoard = ({ text }) => {
 
     return (
         <section ref={ref} aria-label="Duyuru" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
-            <div className="flap-board relative bg-[#1A1918] text-[#FBF9F5] px-3 sm:px-6 py-4 sm:py-5 shadow-[0_18px_40px_-24px_rgba(26,25,24,0.7)]">
-                <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-[#FBF9F5]/10 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.25em]">
-                    <span className="flex items-center gap-2 text-[#E8B49A]">
+            <div className="flap-board relative bg-[#F4F0E8] text-[#1A1918] border border-[#1A1918]/15 px-4 sm:px-8 py-4 sm:py-5">
+                <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-dashed border-[#1A1918]/20 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.25em]">
+                    <span className="flex items-center gap-2 text-[#A34828]">
                         <PlaneTakeoff size={13} aria-hidden="true" />
                         Kalkış · Departures
                     </span>
-                    <span className="flex items-center gap-2 text-[#FBF9F5]/70">
+                    <span className="flex items-center gap-2 text-[#78746D]">
                         <span className={`flap-status-dot ${done ? 'is-live' : ''}`} aria-hidden="true" />
                         {done ? 'Biniş Yakında' : 'Güncelleniyor'}
                     </span>
@@ -70,7 +70,7 @@ const SplitFlapBoard = ({ text }) => {
                     {words.map((w) => (
                         <span key={w.start} className="flex gap-[2px] sm:gap-[3px]">
                             {chars.slice(w.start, w.start + w.len).map((c, i) => (
-                                <span key={i} className="flap-cell">
+                                <span key={i} className={`flap-cell ${c !== target[w.start + i] ? 'is-spinning' : ''}`}>
                                     <span className="flap-char">{c}</span>
                                 </span>
                             ))}

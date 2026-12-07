@@ -592,17 +592,34 @@ body * {
   to { transform: scaleX(1); }
 }
 
-/* Kalkış tablosu */
+/* Kalkış tablosu — biniş kartı görünümü (açık tema) */
+.flap-board::before,
+.flap-board::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 9999px;
+  background: #FBF9F5;
+  border: 1px solid rgba(26, 25, 24, 0.15);
+}
+
+.flap-board::before { left: -10px; clip-path: inset(0 0 0 50%); }
+.flap-board::after { right: -10px; clip-path: inset(0 50% 0 0); }
+
 .flap-cell {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 1.05rem;
-  height: 1.55rem;
-  background: linear-gradient(#2B2927 0 49%, #11100F 49% 51%, #242220 51% 100%);
+  height: 1.5rem;
+  background: linear-gradient(#FFFDF9 0 49%, rgba(26, 25, 24, 0.12) 49% 51%, #F9F6F0 51% 100%);
+  border: 1px solid rgba(26, 25, 24, 0.12);
   border-radius: 2px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 1px 0 rgba(26, 25, 24, 0.06);
   overflow: hidden;
 }
 
@@ -610,30 +627,36 @@ body * {
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1;
-  color: #F4E9D8;
+  color: #1A1918;
   letter-spacing: 0;
 }
 
+/* Yerine oturmuş harfler kiremit rengi değil; dönen harfler hafif soluk */
+.flap-cell.is-spinning .flap-char {
+  color: #A34828;
+  opacity: 0.75;
+}
+
 @media (min-width: 640px) {
-  .flap-cell { width: 1.5rem; height: 2.15rem; }
-  .flap-char { font-size: 1.3rem; }
+  .flap-cell { width: 1.4rem; height: 2rem; }
+  .flap-char { font-size: 1.2rem; }
 }
 
 @media (min-width: 1024px) {
-  .flap-cell { width: 1.7rem; height: 2.4rem; }
-  .flap-char { font-size: 1.45rem; }
+  .flap-cell { width: 1.55rem; height: 2.2rem; }
+  .flap-char { font-size: 1.35rem; }
 }
 
 .flap-status-dot {
   width: 6px;
   height: 6px;
   border-radius: 9999px;
-  background: #E8B49A;
+  background: #78746D;
   opacity: 0.5;
 }
 
 .flap-status-dot.is-live {
-  background: #7FD18B;
+  background: #A34828;
   opacity: 1;
   animation: statusBlink 1.6s ease-in-out infinite;
 }

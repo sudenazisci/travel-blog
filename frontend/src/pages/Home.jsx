@@ -443,7 +443,7 @@ const Home = () => {
                 </div>
             </div>
 
-            <FlightPath from="Keşif haritası" to="Sıradaki durak: sen" />
+            <FlightPath from="Keşif haritası" to="Sıradaki durak: ?" />
 
             {/* Contact Invitation Section */}
             <section className="py-8 sm:py-10 bg-[#F4F0E8] border-t border-[#1A1918]/15 text-center relative overflow-hidden">
