@@ -3,7 +3,7 @@ import API_BASE from '../api';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { ChevronDown, Instagram, Youtube, Plane, ArrowUpRight, Search, X } from 'lucide-react';
+import { ChevronDown, Instagram, Youtube, Plane, ArrowUpRight, Search, X, Home as HomeIcon, Compass, LayoutGrid } from 'lucide-react';
 import { getCachedData, setCachedData, sharedGet, STORAGE_KEYS, DEFAULT_STATIC_REGIONS } from '../cache';
 
 const Navbar = () => {
@@ -168,6 +168,12 @@ const Navbar = () => {
     const instagramUrl = cachedSettings?.instagramPostUrl || 'https://www.instagram.com/ceylan.m.e/';
     const youtubeUrl = cachedSettings?.youtubeUrl || 'https://www.youtube.com/@Ceylan.m.e';
     const hideHeader = isHidden && !isMobileMenuOpen && !openRegionId && !isSearchOpen;
+
+    // Mobilde alttaki dok içeriği örtmesin
+    useEffect(() => {
+        document.body.classList.add('has-nav-dock');
+        return () => document.body.classList.remove('has-nav-dock');
+    }, []);
     const closeMobile = () => setIsMobileMenuOpen(false);
 
 
@@ -177,153 +183,204 @@ const Navbar = () => {
         transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.08 + i * 0.045 },
     });
 
+    const activeKey = regionMenuItems.find(r => r._id && location.pathname.includes(r._id))?._id
+        || (isActive('/destinations') ? 'all' : isActive('/about') ? 'about' : (isActive('/contact') || isActive('/iletisim')) ? 'contact' : isActive('/') ? 'home' : null);
+    const pillKey = hoverKey || activeKey;
+
+    // Masaüstü kapsül menüsündeki tek bir öğe; üzerine gelinen öğenin arkasına kiremit renkli bir kapsül kayar
+    const pillItem = (k, label, { to, onClick, hasChildren, isOpen, children } = {}) => (
+        <div
+            key={k}
+            className="relative"
+            onMouseEnter={() => { setHoverKey(k); if (hasChildren !== undefined) setOpenRegionId(k); }}
+            onMouseLeave={() => { if (hasChildren !== undefined) setOpenRegionId(null); }}
+        >
+            {pillKey === k && (
+                <motion.span
+                    layoutId="nav-pill"
+                    className="absolute inset-0 rounded-full bg-[#A34828]"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    aria-hidden="true"
+                />
+            )}
+            {to ? (
+                <Link to={to} className={`relative z-10 flex items-center gap-1 px-3.5 py-1.5 rounded-full font-sans text-[10.5px] font-bold uppercase tracking-[0.12em] whitespace-nowrap transition-colors duration-200 ${pillKey === k ? 'text-[#FBF9F5]' : 'text-[#1A1918]'}`}>
+                    {label}
+                </Link>
+            ) : (
+                <button onClick={onClick} aria-expanded={hasChildren ? isOpen : undefined} className={`relative z-10 flex items-center gap-1 px-3.5 py-1.5 rounded-full font-sans text-[10.5px] font-bold uppercase tracking-[0.12em] whitespace-nowrap cursor-pointer transition-colors duration-200 ${pillKey === k ? 'text-[#FBF9F5]' : 'text-[#1A1918]'}`}>
+                    {label}
+                    {hasChildren && <ChevronDown size={10} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />}
+                </button>
+            )}
+            {children}
+        </div>
+    );
+
     return (
         <>
-            <header className={`site-header sticky top-0 z-50 transition-[transform,background-color,box-shadow] duration-300 ${hideHeader ? '-translate-y-full' : 'translate-y-0'} ${isScrolled
-                    ? 'bg-[#FBF9F5]/92 backdrop-blur-md shadow-[0_10px_28px_-20px_rgba(26,25,24,0.55)]'
-                    : 'bg-[#FBF9F5]'
-                }`}>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-14 lg:h-12 gap-3" ref={dropdownRef}>
-
-                    {/* Mobil: menü düğmesi */}
-                    <button
-                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className={`lg:hidden burger w-11 h-11 -ml-2 flex items-center justify-center text-[#1A1918] hover:text-[#A34828] transition-colors focus:outline-none touch-manipulation ${isMobileMenuOpen ? 'is-open' : ''}`}
-                        aria-label={isMobileMenuOpen ? 'Menüyü Kapat' : 'Menüyü Aç'}
-                        aria-expanded={isMobileMenuOpen}
-                    >
-                        <span className="burger-lines" aria-hidden="true"><span /><span /><span /></span>
-                    </button>
-
-                    {/* Logo: mobilde ortada, masaüstünde solda */}
+            {/* Masaüstü: çubuk yok. Logo sayfanın üstüne doğrudan yazılmış gibi durur, menü yüzen bir kapsüldür. */}
+            <header
+                className={`site-header hidden lg:block sticky top-0 z-50 h-0 transition-transform duration-500 ${hideHeader ? '-translate-y-24' : 'translate-y-0'}`}
+            >
+                <div className="max-w-7xl mx-auto px-8 flex items-start justify-between pt-3 pointer-events-none" ref={dropdownRef}>
                     <Link
                         to="/"
                         aria-label={siteTitle}
-                        className="flex items-center shrink-0 group min-h-[44px]"
+                        className={`pointer-events-auto block origin-left transition-all duration-500 ${isScrolled ? 'opacity-0 -translate-y-3 scale-90 pointer-events-none' : 'opacity-100 translate-y-0 scale-100'}`}
                     >
-                        <img src="/logo.png" alt={siteTitle} className="h-7 lg:h-8 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:-rotate-2" />
+                        <img src="/logo-transparent.png" alt={siteTitle} className="h-[46px] w-auto select-none" draggable="false" />
                     </Link>
 
-                    {/* Masaüstü bağlantıları; üzerine gelinen bağlantıya küçük bir uçak uçar */}
                     <nav
-                        className="hidden lg:flex items-center justify-center gap-0.5 flex-1"
                         aria-label="Ana menü"
                         onMouseLeave={() => setHoverKey(null)}
+                        className={`pointer-events-auto flex items-center gap-0.5 p-1 rounded-full border border-[#1A1918]/12 bg-[#FBF9F5]/80 backdrop-blur-md transition-shadow duration-500 ${isScrolled ? 'shadow-[0_14px_34px_-16px_rgba(26,25,24,0.45)]' : 'shadow-[0_6px_20px_-14px_rgba(26,25,24,0.35)]'}`}
                     >
-                        {(() => {
-                            const activeKey = regionMenuItems.find(r => r._id && location.pathname.includes(r._id))?._id
-                                || (isActive('/destinations') ? 'all' : isActive('/about') ? 'about' : (isActive('/contact') || isActive('/iletisim')) ? 'contact' : isActive('/') ? 'home' : null);
-                            const planeKey = hoverKey || activeKey;
-                            const Marker = ({ k }) => (planeKey === k ? (
-                                <motion.span layoutId="nav-plane" className="nav-plane" transition={{ type: 'spring', stiffness: 380, damping: 30 }} aria-hidden="true">
-                                    <Plane size={11} fill="#A34828" strokeWidth={1.5} />
-                                </motion.span>
-                            ) : null);
-                            const item = (k, content, extra = {}) => (
-                                <div key={k} className="relative px-2 py-3" onMouseEnter={() => { setHoverKey(k); if (extra.onEnter) extra.onEnter(); }} onMouseLeave={extra.onLeave}>
-                                    <Marker k={k} />
-                                    {content}
-                                    {extra.after}
-                                </div>
-                            );
-                            const linkCls = (k) => `font-sans text-[11px] font-bold uppercase tracking-[0.14em] transition-colors flex items-center gap-1 ${planeKey === k ? 'text-[#A34828]' : 'text-[#1A1918]'}`;
+                        <AnimatePresence initial={false}>
+                            {isScrolled && (
+                                <motion.div
+                                    key="mini-logo"
+                                    initial={{ width: 0, opacity: 0 }}
+                                    animate={{ width: 'auto', opacity: 1 }}
+                                    exit={{ width: 0, opacity: 0 }}
+                                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                                    className="overflow-hidden"
+                                >
+                                    <Link to="/" aria-label={siteTitle} className="block pl-3 pr-2">
+                                        <img src="/logo-transparent.png" alt="" className="h-7 w-auto max-w-none" draggable="false" />
+                                    </Link>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
 
-                            return (
-                                <>
-                                    {item('home', <Link to="/" className={linkCls('home')}>Ana Sayfa</Link>)}
-                                    <span className="w-px h-3 bg-[#1A1918]/20 mx-1" aria-hidden="true" />
-                                    {regionMenuItems.map((region) => {
-                                        if (!region._id) return null;
-                                        const children = getChildren(region._id);
-                                        const hasChildren = children.length > 0;
-                                        const isOpen = openRegionId === region._id;
-                                        return item(region._id,
-                                            <button
-                                                onClick={() => { setOpenRegionId(null); navigate(`/destination/${region._id}`); }}
-                                                aria-expanded={hasChildren ? isOpen : undefined}
-                                                className={`${linkCls(region._id)} cursor-pointer`}
+                        {pillItem('home', 'Ana Sayfa', { to: '/' })}
+                        {regionMenuItems.map((region) => {
+                            if (!region._id) return null;
+                            const kids = getChildren(region._id);
+                            const hasChildren = kids.length > 0;
+                            const isOpen = openRegionId === region._id;
+                            return pillItem(region._id, region.name, {
+                                onClick: () => { setOpenRegionId(null); navigate(`/destination/${region._id}`); },
+                                hasChildren,
+                                isOpen,
+                                children: (
+                                    <AnimatePresence>
+                                        {(isOpen && hasChildren) && (
+                                            <motion.div
+                                                initial={{ opacity: 0, y: 10, rotate: -2 }}
+                                                animate={{ opacity: 1, y: 0, rotate: 0 }}
+                                                exit={{ opacity: 0, y: 6 }}
+                                                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                                style={{ transformOrigin: 'top center' }}
+                                                className="nav-ticket absolute top-[calc(100%+10px)] left-1/2 -translate-x-1/2 min-w-[230px] z-50"
                                             >
-                                                <span>{region.name}</span>
-                                                {hasChildren && <ChevronDown size={11} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />}
-                                            </button>,
-                                            {
-                                                onEnter: () => setOpenRegionId(region._id),
-                                                onLeave: () => setOpenRegionId(null),
-                                                after: (
-                                                    <AnimatePresence>
-                                                        {(isOpen && hasChildren) && (
-                                                            <motion.div
-                                                                initial={{ opacity: 0, y: 8, rotate: -1.5 }}
-                                                                animate={{ opacity: 1, y: 0, rotate: 0 }}
-                                                                exit={{ opacity: 0, y: 6 }}
-                                                                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                                                                style={{ transformOrigin: 'top left' }}
-                                                                className="nav-ticket absolute top-full left-0 min-w-[240px] z-50"
+                                                <div className="flex items-center justify-between px-4 pt-3 pb-2 font-sans text-[9px] font-bold uppercase tracking-[0.25em] text-[#A34828]">
+                                                    <span>Biniş kartı · {region.name}</span>
+                                                    <Plane size={11} aria-hidden="true" />
+                                                </div>
+                                                <div className="border-t border-dashed border-[#1A1918]/25 mx-3" />
+                                                <div className="p-2">
+                                                    {kids.map((child, ci) => (
+                                                        <motion.div key={child._id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2, delay: 0.03 * ci }}>
+                                                            <Link
+                                                                to={`/destination/${child._id}`}
+                                                                onClick={() => setOpenRegionId(null)}
+                                                                className="group/city flex items-center justify-between px-2.5 py-2 font-serif text-base text-[#1A1918] hover:text-[#A34828] hover:bg-[#F4F0E8] transition-colors"
                                                             >
-                                                                <div className="flex items-center justify-between px-4 pt-3 pb-2 font-sans text-[9px] font-bold uppercase tracking-[0.25em] text-[#A34828]">
-                                                                    <span>Biniş kartı · {region.name}</span>
-                                                                    <Plane size={11} aria-hidden="true" />
-                                                                </div>
-                                                                <div className="border-t border-dashed border-[#1A1918]/25 mx-3" />
-                                                                <div className="p-2">
-                                                                    {children.map((child, ci) => (
-                                                                        <motion.div key={child._id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2, delay: 0.03 * ci }}>
-                                                                            <Link
-                                                                                to={`/destination/${child._id}`}
-                                                                                onClick={() => setOpenRegionId(null)}
-                                                                                className="group/city flex items-center justify-between px-2.5 py-2 font-serif text-base text-[#1A1918] hover:text-[#A34828] hover:bg-[#F4F0E8] transition-colors"
-                                                                            >
-                                                                                <span>{child.name}</span>
-                                                                                <span className="font-sans text-[10px] text-[#A34828] opacity-0 -translate-x-1 group-hover/city:opacity-100 group-hover/city:translate-x-0 transition-all">→</span>
-                                                                            </Link>
-                                                                        </motion.div>
-                                                                    ))}
-                                                                </div>
-                                                                <Link
-                                                                    to={`/destination/${region._id}`}
-                                                                    onClick={() => setOpenRegionId(null)}
-                                                                    className="block px-4 py-2.5 font-sans text-[10px] font-bold text-[#FBF9F5] bg-[#A34828] hover:bg-[#1A1918] transition-colors uppercase tracking-[0.15em]"
-                                                                >
-                                                                    Tüm {region.name} rehberleri →
-                                                                </Link>
-                                                            </motion.div>
-                                                        )}
-                                                    </AnimatePresence>
-                                                ),
-                                            }
-                                        );
-                                    })}
-                                    {item('all', <Link to="/destinations" className={linkCls('all')}>Tüm Rotalar</Link>)}
-                                    <span className="w-px h-3 bg-[#1A1918]/20 mx-1" aria-hidden="true" />
-                                    {item('about', <Link to="/about" className={linkCls('about')}>Hakkımda</Link>)}
-                                    {item('contact', <Link to="/contact" className={linkCls('contact')}>İletişim</Link>)}
-                                </>
-                            );
-                        })()}
-                    </nav>
+                                                                <span>{child.name}</span>
+                                                                <span className="font-sans text-[10px] text-[#A34828] opacity-0 -translate-x-1 group-hover/city:opacity-100 group-hover/city:translate-x-0 transition-all">→</span>
+                                                            </Link>
+                                                        </motion.div>
+                                                    ))}
+                                                </div>
+                                                <Link
+                                                    to={`/destination/${region._id}`}
+                                                    onClick={() => setOpenRegionId(null)}
+                                                    className="block px-4 py-2.5 font-sans text-[10px] font-bold text-[#FBF9F5] bg-[#A34828] hover:bg-[#1A1918] transition-colors uppercase tracking-[0.15em]"
+                                                >
+                                                    Tüm {region.name} rehberleri →
+                                                </Link>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+                                ),
+                            });
+                        })}
+                        {pillItem('all', 'Tüm Rotalar', { to: '/destinations' })}
+                        {pillItem('about', 'Hakkımda', { to: '/about' })}
+                        {pillItem('contact', 'İletişim', { to: '/contact' })}
 
-                    {/* Arama */}
-                    <button
-                        onClick={() => setIsSearchOpen(v => !v)}
-                        className={`w-11 h-11 -mr-2 lg:mr-0 flex items-center justify-center transition-colors ${isSearchOpen ? 'text-[#A34828]' : 'text-[#1A1918] hover:text-[#A34828]'}`}
-                        aria-label={isSearchOpen ? 'Aramayı kapat' : 'Yazılarda ara'}
-                        aria-expanded={isSearchOpen}
-                    >
-                        {isSearchOpen ? <X size={19} strokeWidth={1.8} /> : <Search size={19} strokeWidth={1.8} />}
-                    </button>
-                </div>
-
-                {/* Arama paneli */}
-                <AnimatePresence>
-                    {isSearchOpen && (
-                        <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                            className="overflow-hidden border-t border-[#1A1918]/10 bg-[#F4F0E8]"
+                        <button
+                            onClick={() => setIsSearchOpen(v => !v)}
+                            onMouseEnter={() => setHoverKey(null)}
+                            className={`ml-0.5 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isSearchOpen ? 'bg-[#1A1918] text-[#FBF9F5]' : 'bg-[#1A1918]/[0.06] text-[#1A1918] hover:bg-[#1A1918] hover:text-[#FBF9F5]'}`}
+                            aria-label={isSearchOpen ? 'Aramayı kapat' : 'Yazılarda ara'}
+                            aria-expanded={isSearchOpen}
                         >
-                            <form onSubmit={submitSearch} className="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-7 flex items-end gap-3" role="search">
+                            {isSearchOpen ? <X size={14} /> : <Search size={14} />}
+                        </button>
+                    </nav>
+                </div>
+            </header>
+            {/* Masaüstünde logo ve kapsül sayfanın üstünde yüzer; içerik için yer aç */}
+            <div className="hidden lg:block h-[70px]" aria-hidden="true" />
+
+            {/* Mobil: üstte yalnızca şeffaf logo (çubuk yok), menü altta yüzen bir dokta */}
+            <div className="lg:hidden flex justify-center pt-4 pb-2">
+                <Link to="/" aria-label={siteTitle}>
+                    <img src="/logo-transparent.png" alt={siteTitle} className="h-10 w-auto select-none" draggable="false" />
+                </Link>
+            </div>
+
+            <nav
+                aria-label="Mobil menü"
+                className={`lg:hidden fixed left-1/2 bottom-[max(14px,env(safe-area-inset-bottom))] z-[60] -translate-x-1/2 transition-transform duration-500 ${hideHeader ? 'translate-y-[140%]' : 'translate-y-0'}`}
+            >
+                <div className="flex items-center gap-1 p-1.5 rounded-full border border-[#1A1918]/12 bg-[#FBF9F5]/85 backdrop-blur-md shadow-[0_18px_40px_-18px_rgba(26,25,24,0.6)]">
+                    {[
+                        { k: 'home', label: 'Ana Sayfa', icon: HomeIcon, to: '/' },
+                        { k: 'all', label: 'Rotalar', icon: Compass, to: '/destinations' },
+                        { k: 'search', label: 'Ara', icon: Search, onClick: () => setIsSearchOpen(v => !v) },
+                        { k: 'menu', label: 'Menü', icon: LayoutGrid, onClick: () => setIsMobileMenuOpen(true) },
+                    ].map(({ k, label, icon: Icon, to, onClick }) => {
+                        const on = (k === 'search' && isSearchOpen) || (to && activeKey === k);
+                        const cls = `relative flex items-center gap-1.5 h-11 rounded-full transition-colors ${on ? 'px-4 text-[#FBF9F5]' : 'px-3.5 text-[#1A1918]'}`;
+                        const inner = (
+                            <>
+                                {on && <motion.span layoutId="dock-pill" className="absolute inset-0 rounded-full bg-[#A34828]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} aria-hidden="true" />}
+                                <Icon size={18} strokeWidth={1.8} className="relative z-10" />
+                                {on && <span className="relative z-10 font-sans text-[10px] font-bold uppercase tracking-[0.12em] whitespace-nowrap">{label}</span>}
+                            </>
+                        );
+                        return to
+                            ? <Link key={k} to={to} aria-label={label} className={cls}>{inner}</Link>
+                            : <button key={k} onClick={onClick} aria-label={label} className={cls}>{inner}</button>;
+                    })}
+                </div>
+            </nav>
+
+            {/* Arama: üstten açılan panel (masaüstü ve mobil) */}
+            <AnimatePresence>
+                {isSearchOpen && (
+                    <>
+                        <motion.div
+                            key="search-backdrop"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setIsSearchOpen(false)}
+                            className="fixed inset-0 z-[70] bg-[#1A1918]/25 backdrop-blur-[2px]"
+                        />
+                        <motion.div
+                            key="search-panel"
+                            initial={{ y: '-100%' }}
+                            animate={{ y: 0 }}
+                            exit={{ y: '-100%' }}
+                            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                            className="fixed top-0 left-0 right-0 z-[71] paper-grain border-b border-[#1A1918]/15 shadow-[0_20px_40px_-24px_rgba(26,25,24,0.5)]"
+                        >
+                            <form onSubmit={submitSearch} className="max-w-3xl mx-auto px-5 sm:px-6 py-6 sm:py-8 flex items-end gap-3" role="search">
                                 <label className="flex-1">
                                     <span className="block font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-[#A34828] mb-1">Nereye gidiyoruz?</span>
                                     <input
@@ -334,15 +391,17 @@ const Navbar = () => {
                                         className="w-full bg-transparent border-0 border-b-2 border-[#1A1918] focus:border-[#A34828] outline-none focus-visible:outline-none font-serif text-2xl sm:text-3xl text-[#1A1918] placeholder:text-[#1A1918]/30 py-1"
                                     />
                                 </label>
-                                <button type="submit" className="shrink-0 bg-[#1A1918] hover:bg-[#A34828] text-[#FBF9F5] font-sans text-[11px] font-bold uppercase tracking-[0.15em] px-4 sm:px-5 h-11 transition-colors inline-flex items-center gap-2">
+                                <button type="submit" className="shrink-0 rounded-full bg-[#1A1918] hover:bg-[#A34828] text-[#FBF9F5] font-sans text-[11px] font-bold uppercase tracking-[0.15em] px-4 sm:px-5 h-11 transition-colors inline-flex items-center gap-2">
                                     <Plane size={13} /> <span className="hidden sm:inline">Ara</span>
+                                </button>
+                                <button type="button" onClick={() => setIsSearchOpen(false)} className="shrink-0 w-11 h-11 rounded-full border border-[#1A1918]/20 flex items-center justify-center text-[#1A1918]" aria-label="Aramayı kapat">
+                                    <X size={16} />
                                 </button>
                             </form>
                         </motion.div>
-                    )}
-                </AnimatePresence>
-                <div className="header-rule" aria-hidden="true" />
-            </header>
+                    </>
+                )}
+            </AnimatePresence>
 
             {/* Mobil menü */}
             <AnimatePresence>
@@ -360,7 +419,7 @@ const Navbar = () => {
                     >
                         <div className="px-4 h-[72px] border-b border-[#1A1918]/15 flex items-center justify-between">
                             <Link to="/" onClick={closeMobile} className="flex items-center gap-2">
-                                <img src="/logo.png" alt="Ceylan.m.e." className="h-8 w-auto object-contain mix-blend-multiply" />
+                                <img src="/logo-transparent.png" alt="Ceylan.m.e." className="h-9 w-auto" />
                             </Link>
                             <button
                                 onClick={closeMobile}

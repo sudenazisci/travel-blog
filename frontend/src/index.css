@@ -959,3 +959,10 @@ body * {
 
 .nav-ticket::before { left: -7px; clip-path: inset(0 0 0 50%); }
 .nav-ticket::after { right: -7px; clip-path: inset(0 50% 0 0); }
+
+/* Mobilde alttaki menü doku sayfanın sonunu örtmesin */
+@media (max-width: 1023px) {
+  body.has-nav-dock {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
