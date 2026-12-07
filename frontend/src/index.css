@@ -962,3 +962,9 @@ body * {
 
 /* Mobilde alttaki menü doku sayfanın sonunu örtmesin */
 
+
+/* Mobil üst çubuk: posta pulu gibi tırtıklı alt kenar */
+.stamp-edge {
+  -webkit-mask: radial-gradient(circle 5px at 50% 100%, transparent 98%, #000) 50% 100% / 14px 100% repeat-x;
+  mask: radial-gradient(circle 5px at 50% 100%, transparent 98%, #000) 50% 100% / 14px 100% repeat-x;
+}

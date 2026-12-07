@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import API_BASE from '../api';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ChevronDown, Instagram, Youtube, Plane, ArrowUpRight, Search, X } from 'lucide-react';
 import { getCachedData, setCachedData, sharedGet, STORAGE_KEYS, DEFAULT_STATIC_REGIONS } from '../cache';
 
@@ -23,9 +23,6 @@ const Navbar = () => {
     const [searchText, setSearchText] = useState('');
     const searchInputRef = useRef(null);
     const reduceMotion = useReducedMotion();
-    // Mobil çubuğun altındaki rota çizgisinde uçak, sayfada ne kadar ilerlendiğini gösterir
-    const { scrollYProgress } = useScroll();
-    const planeLeft = useTransform(scrollYProgress, v => `${Math.min(100, Math.max(0, v * 100))}%`);
 
     const location = useLocation();
     const navigate = useNavigate();
@@ -173,6 +170,88 @@ const Navbar = () => {
     const hideHeader = isHidden && !isMobileMenuOpen && !openRegionId && !isSearchOpen;
 
     const closeMobile = () => setIsMobileMenuOpen(false);
+
+    const MNAV = (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mnav')) || 'a';
+    const menuLines = (color = 'currentColor') => (
+        <span className="flex flex-col items-end gap-[4px]" aria-hidden="true">
+            <span className="block h-[1.5px] w-[16px] rounded-full" style={{ background: color }} />
+            <span className="block h-[1.5px] w-[10px] rounded-full" style={{ background: color }} />
+        </span>
+    );
+    const mobileLogo = (h = 'h-8') => (
+        <Link to="/" aria-label={siteTitle} className="shrink-0">
+            <img src="/logo-transparent.png" alt={siteTitle} className={`${h} w-auto select-none`} draggable="false" />
+        </Link>
+    );
+    const mobileHeader = () => {
+        if (MNAV === 'b') {
+            // Damga: çubuk yok. Logo sayfanın üstünde durur, sağ üstte dönen yazılı bir pasaport damgası menüyü açar.
+            return (
+                <>
+                    <div className="lg:hidden flex items-center pl-5 pr-24 pt-[calc(14px+env(safe-area-inset-top))] pb-2">{mobileLogo('h-10')}</div>
+                    <div className={`lg:hidden fixed right-3 top-[calc(10px+env(safe-area-inset-top))] z-50 flex items-center gap-2 transition-transform duration-500 ${hideHeader ? '-translate-y-[140%]' : ''}`}>
+                        <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-10 h-10 rounded-full bg-[#FBF9F5]/90 backdrop-blur border border-[#1A1918]/15 flex items-center justify-center text-[#1A1918] shadow-[0_8px_20px_-14px_rgba(26,25,24,0.7)]">
+                            <Search size={16} strokeWidth={1.8} />
+                        </button>
+                        <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="relative w-[58px] h-[58px] rounded-full bg-[#A34828] text-[#FBF9F5] flex items-center justify-center shadow-[0_12px_26px_-14px_rgba(163,72,40,0.9)] active:scale-95 transition-transform">
+                            <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full animate-[spin_18s_linear_infinite] motion-reduce:animate-none" aria-hidden="true">
+                                <defs><path id="stamp-ring" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" /></defs>
+                                <text fill="#FBF9F5" fontSize="10.5" letterSpacing="2.2" fontFamily="Times New Roman, serif" fontWeight="700">
+                                    <textPath href="#stamp-ring">ROTALAR ✦ MENÜ ✦ ROTALAR ✦ MENÜ ✦</textPath>
+                                </text>
+                            </svg>
+                            <span className="absolute inset-[9px] rounded-full border border-dashed border-[#FBF9F5]/50" aria-hidden="true" />
+                            <Plane size={15} strokeWidth={2} className="relative -rotate-45" />
+                        </button>
+                    </div>
+                </>
+            );
+        }
+        if (MNAV === 'c') {
+            // Kapsül: üstte kenarlardan ayrık, yüzen krem bir kapsül
+            return (
+                <>
+                    <div className={`lg:hidden fixed inset-x-3 top-[calc(10px+env(safe-area-inset-top))] z-50 transition-transform duration-500 ${hideHeader ? '-translate-y-[160%]' : ''}`}>
+                        <div className="h-[52px] pl-4 pr-1.5 flex items-center justify-between rounded-full bg-[#FBF9F5]/85 backdrop-blur-md border border-[#1A1918]/10 shadow-[0_14px_34px_-22px_rgba(26,25,24,0.7)]">
+                            {mobileLogo('h-8')}
+                            <div className="flex items-center gap-1">
+                                <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-10 h-10 rounded-full flex items-center justify-center text-[#1A1918]">
+                                    <Search size={17} strokeWidth={1.8} />
+                                </button>
+                                <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="h-10 pl-4 pr-3.5 rounded-full bg-[#1A1918] text-[#FBF9F5] flex items-center gap-2 active:scale-95 transition-transform">
+                                    <span className="font-sans text-[10px] font-bold uppercase tracking-[0.16em]">Menü</span>
+                                    {menuLines('#E7B58F')}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="lg:hidden h-[calc(72px+env(safe-area-inset-top))]" aria-hidden="true" />
+                </>
+            );
+        }
+        // Pul: posta pulu gibi tırtıklı alt kenarlı ince krem çubuk
+        return (
+            <>
+                <header className={`lg:hidden fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top)] transition-transform duration-500 ${hideHeader ? '-translate-y-full' : ''}`}>
+                    <div className="stamp-edge bg-[#F4F0E8] pb-[7px] drop-shadow-[0_6px_10px_rgba(26,25,24,0.10)]">
+                        <div className="h-[52px] px-4 flex items-center justify-between">
+                            {mobileLogo('h-8')}
+                            <div className="flex items-center gap-1.5">
+                                <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-9 h-9 rounded-full flex items-center justify-center text-[#1A1918]">
+                                    <Search size={17} strokeWidth={1.8} />
+                                </button>
+                                <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="h-9 pl-3.5 pr-3 rounded-full border border-[#A34828] text-[#A34828] flex items-center gap-2 active:scale-95 transition-transform">
+                                    <span className="font-sans text-[10px] font-bold uppercase tracking-[0.16em]">Rotalar</span>
+                                    {menuLines()}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+                <div className="lg:hidden h-[calc(62px+env(safe-area-inset-top))]" aria-hidden="true" />
+            </>
+        );
+    };
 
 
     const mobileItem = (i) => ({
@@ -324,41 +403,7 @@ const Navbar = () => {
             {/* Masaüstünde logo ve kapsül sayfanın üstünde yüzer; içerik için yer aç */}
             <div className="hidden lg:block h-[70px]" aria-hidden="true" />
 
-            {/* Mobil: ince, krem cam bir üst çubuk. Ortada şeffaf logo, solda menü, sağda arama.
-                Altında kesik çizgili bir rota var; küçük uçak sayfa kaydırıldıkça rotada ilerler. */}
-            <header
-                className={`lg:hidden fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top)] transition-[transform,background-color,box-shadow] duration-500 ${hideHeader ? '-translate-y-full' : 'translate-y-0'} ${isScrolled ? 'bg-[#FBF9F5]/88 backdrop-blur-md shadow-[0_12px_30px_-24px_rgba(26,25,24,0.6)]' : 'bg-[#FBF9F5]'}`}
-            >
-                <div className="relative h-14 px-3 flex items-center justify-between">
-                    <button
-                        onClick={() => setIsMobileMenuOpen(true)}
-                        aria-label="Menüyü aç"
-                        className="group w-10 h-10 rounded-full flex flex-col items-start justify-center gap-[5px] pl-[11px] text-[#1A1918] active:scale-95 transition-transform"
-                    >
-                        <span className="block h-[1.5px] w-[18px] bg-current rounded-full" />
-                        <span className="block h-[1.5px] w-[11px] bg-[#A34828] rounded-full" />
-                    </button>
-
-                    <Link to="/" aria-label={siteTitle} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                        <img src="/logo-transparent.png" alt={siteTitle} className="h-9 w-auto select-none" draggable="false" />
-                    </Link>
-
-                    <button
-                        onClick={() => setIsSearchOpen(v => !v)}
-                        aria-label="Ara"
-                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors active:scale-95 ${isSearchOpen ? 'bg-[#A34828] text-[#FBF9F5]' : 'text-[#1A1918]'}`}
-                    >
-                        <Search size={18} strokeWidth={1.8} />
-                    </button>
-                </div>
-                <div className="relative mx-4 h-[10px]" aria-hidden="true">
-                    <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-[#1A1918]/20" />
-                    <motion.span style={{ left: planeLeft }} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#FBF9F5] px-1 text-[#A34828]">
-                        <Plane size={11} strokeWidth={2} className="rotate-45" />
-                    </motion.span>
-                </div>
-            </header>
-            <div className="lg:hidden h-[calc(66px+env(safe-area-inset-top))]" aria-hidden="true" />
+            {mobileHeader()}
 
             {/* Arama: üstten açılan panel (masaüstü ve mobil) */}
             <AnimatePresence>
