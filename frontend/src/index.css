@@ -861,24 +861,6 @@ body * {
   transform-origin: left center;
 }
 
-/* Menü alt çizgisi: ince çizgi + kesikli rota motifi */
-.header-rule {
-  height: 3px;
-  background:
-    linear-gradient(90deg, #A34828 0 8px, transparent 8px 16px) repeat-x 0 2px / 16px 1px,
-    linear-gradient(rgba(26, 25, 24, 0.15), rgba(26, 25, 24, 0.15)) no-repeat 0 0 / 100% 1px;
-  opacity: 0.9;
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -3px;
-  pointer-events: none;
-}
-
-.site-header {
-  will-change: transform;
-}
-
 /* Hamburger: üç çizgi X'e dönüşür */
 .burger-lines {
   position: relative;
@@ -915,29 +897,6 @@ body * {
   }
 }
 
-/* Menüde üzerine gelinen bağlantıya uçan küçük uçak */
-.nav-plane {
-  position: absolute;
-  top: 0px;
-  left: 50%;
-  margin-left: -6px;
-  color: #A34828;
-  line-height: 0;
-  transform: rotate(45deg);
-  pointer-events: none;
-}
-
-.nav-plane::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: 100%;
-  width: 14px;
-  border-top: 1px dashed rgba(163, 72, 40, 0.6);
-  transform: rotate(-45deg) translate(2px, 5px);
-  transform-origin: right center;
-}
-
 /* Şehir paneli: biniş kartı */
 .nav-ticket {
   background: #FBF9F5;
@@ -960,14 +919,7 @@ body * {
 .nav-ticket::before { left: -7px; clip-path: inset(0 0 0 50%); }
 .nav-ticket::after { right: -7px; clip-path: inset(0 50% 0 0); }
 
-/* Mobilde alttaki menü doku sayfanın sonunu örtmesin */
 
 
-/* Mobil üst çubuk: posta pulu gibi tırtıklı alt kenar */
-.stamp-edge {
-  -webkit-mask: radial-gradient(circle 5px at 50% 100%, transparent 98%, #000) 50% 100% / 14px 100% repeat-x;
-  mask: radial-gradient(circle 5px at 50% 100%, transparent 98%, #000) 50% 100% / 14px 100% repeat-x;
-}
-
-/* Mobil menü: kitap ayracı kurdelesi (altı çentikli) */
+/* Menü kurdelesi: kitap ayracı (altı çentikli) */
 .ribbon { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 12px), 0 100%); }

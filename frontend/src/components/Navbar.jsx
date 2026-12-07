@@ -3,7 +3,7 @@ import API_BASE from '../api';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { ChevronDown, Instagram, Youtube, Plane, ArrowUpRight, Search, X, Compass } from 'lucide-react';
+import { ChevronDown, Instagram, Youtube, Plane, ArrowUpRight, Search, X } from 'lucide-react';
 import { getCachedData, setCachedData, sharedGet, STORAGE_KEYS, DEFAULT_STATIC_REGIONS } from '../cache';
 
 const Navbar = () => {
@@ -18,7 +18,6 @@ const Navbar = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isHidden, setIsHidden] = useState(false);
     const [openMobileRegion, setOpenMobileRegion] = useState(null);
-    const [hoverKey, setHoverKey] = useState(null);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchText, setSearchText] = useState('');
     const searchInputRef = useRef(null);
@@ -171,306 +170,13 @@ const Navbar = () => {
 
     const closeMobile = () => setIsMobileMenuOpen(false);
 
-    const MNAV = (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mnav')) || 'i';
+    // Menü kurdelesinin üstündeki iki çizgi
     const menuLines = (color = 'currentColor') => (
         <span className="flex flex-col items-end gap-[4px]" aria-hidden="true">
             <span className="block h-[1.5px] w-[16px] rounded-full" style={{ background: color }} />
             <span className="block h-[1.5px] w-[10px] rounded-full" style={{ background: color }} />
         </span>
     );
-    const mobileLogo = (h = 'h-8') => (
-        <Link to="/" aria-label={siteTitle} className="shrink-0">
-            <img src="/logo-transparent.png" alt={siteTitle} className={`${h} w-auto select-none`} draggable="false" />
-        </Link>
-    );
-    const mobileHeader = () => {
-        if (MNAV === 'i') {
-            // Hikâye halkaları: üstte ince logo satırı; altında her bölge için fotoğraflı yuvarlak halkalar
-            // (telefon kullanıcılarının hemen tanıdığı "hikâye" düzeni). Halkaya dokununca bölgeye gider.
-            const regionImage = (r) => r.image || getChildren(r._id).find(c => c.image)?.image || null;
-            return (
-                <>
-                    <header className={`lg:hidden fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top)] transition-[transform,box-shadow] duration-500 bg-[#FBF9F5]/92 backdrop-blur-md ${hideHeader ? '-translate-y-full' : ''} ${isScrolled ? 'shadow-[0_10px_26px_-22px_rgba(26,25,24,0.7)]' : ''}`}>
-                        <div className="relative h-[54px] px-3 flex items-center justify-between">
-                            <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="w-10 h-10 flex flex-col items-center justify-center gap-[5px] text-[#1A1918]">
-                                <span className="block h-[1.5px] w-[20px] bg-current rounded-full" />
-                                <span className="block h-[1.5px] w-[20px] bg-current rounded-full" />
-                                <span className="block h-[1.5px] w-[20px] bg-current rounded-full" />
-                            </button>
-                            <Link to="/" aria-label={siteTitle} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                                <img src="/logo-transparent.png" alt={siteTitle} className="h-9 w-auto select-none" draggable="false" />
-                            </Link>
-                            <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-10 h-10 flex items-center justify-center text-[#1A1918]">
-                                <Search size={19} strokeWidth={1.6} />
-                            </button>
-                        </div>
-                    </header>
-                    <div className="lg:hidden h-[calc(54px+env(safe-area-inset-top))]" aria-hidden="true" />
-                    <nav aria-label="Bölgeler" className="lg:hidden overflow-x-auto no-scrollbar">
-                        <div className="flex gap-3.5 px-4 pt-2 pb-3">
-                            <Link to="/destinations" className="shrink-0 w-[64px] flex flex-col items-center gap-1.5">
-                                <span className="w-[60px] h-[60px] rounded-full p-[2px] bg-[conic-gradient(from_200deg,#A34828,#C9A24B,#A34828)]">
-                                    <span className="w-full h-full rounded-full bg-[#F4F0E8] border-2 border-[#FBF9F5] flex items-center justify-center text-[#A34828]">
-                                        <Compass size={22} strokeWidth={1.5} />
-                                    </span>
-                                </span>
-                                <span className="font-sans text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#1A1918] whitespace-nowrap">Tümü</span>
-                            </Link>
-                            {regionMenuItems.map(r => {
-                                const img = regionImage(r);
-                                const on = activeKey === r._id;
-                                return (
-                                    <Link key={r._id} to={`/destination/${r._id}`} className="shrink-0 w-[64px] flex flex-col items-center gap-1.5">
-                                        <span className={`w-[60px] h-[60px] rounded-full p-[2px] ${on ? 'bg-[#1A1918]' : 'bg-[conic-gradient(from_200deg,#A34828,#C9A24B,#A34828)]'}`}>
-                                            <span className="block w-full h-full rounded-full border-2 border-[#FBF9F5] overflow-hidden bg-[#E9E1D3]">
-                                                {img
-                                                    ? <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" />
-                                                    : <span className="w-full h-full flex items-center justify-center italic text-[18px] text-[#A34828]">{r.name?.charAt(0)}</span>}
-                                            </span>
-                                        </span>
-                                        <span className="font-sans text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#1A1918] whitespace-nowrap max-w-[72px] truncate">{r.name}</span>
-                                    </Link>
-                                );
-                            })}
-                        </div>
-                    </nav>
-                </>
-            );
-        }
-        if (MNAV === 'j') {
-            // Renk bloğu: kiremit renkli, altı yuvarlatılmış bir başlık; logo krem rengine dönüşür.
-            return (
-                <>
-                    <header className={`lg:hidden fixed top-0 inset-x-0 z-50 transition-transform duration-500 ${hideHeader ? '-translate-y-full' : ''}`}>
-                        <div className="relative bg-[#A34828] text-[#FBF9F5] rounded-b-[22px] pt-[env(safe-area-inset-top)] shadow-[0_14px_30px_-18px_rgba(163,72,40,0.9)]">
-                            <div className="relative h-[60px] px-4 flex items-center justify-between">
-                                <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="h-10 flex items-center gap-2.5">
-                                    <span className="flex flex-col gap-[5px]" aria-hidden="true">
-                                        <span className="block h-[1.5px] w-[20px] bg-current rounded-full" />
-                                        <span className="block h-[1.5px] w-[14px] bg-current rounded-full" />
-                                    </span>
-                                    <span className="font-sans text-[10px] font-bold uppercase tracking-[0.22em]">Menü</span>
-                                </button>
-                                <Link to="/" aria-label={siteTitle} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                                    <img src="/logo-transparent.png" alt={siteTitle} className="h-9 w-auto select-none brightness-0 invert opacity-95" draggable="false" />
-                                </Link>
-                                <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-10 h-10 -mr-2 flex items-center justify-center">
-                                    <Search size={18} strokeWidth={1.6} />
-                                </button>
-                            </div>
-                        </div>
-                    </header>
-                    <div className="lg:hidden h-[calc(72px+env(safe-area-inset-top))]" aria-hidden="true" />
-                </>
-            );
-        }
-        if (MNAV === 'h') {
-            // İnce çizgi: logodaki ince yazı ve altın yıldızla uyumlu. Kalın düğme yok;
-            // solda italik "Menü" (altın yıldız ve ince alt çizgi), ortada logo, sağda italik "Ara".
-            // Altında logodaki uçak izini anımsatan ince, kesik çizgili bir rota.
-            const fine = 'group relative flex items-center gap-1.5 h-10 px-1 text-[#1A1918] active:opacity-70';
-            const word = 'italic text-[15px] tracking-[0.02em] leading-none';
-            return (
-                <>
-                    <header className={`lg:hidden fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top)] transition-[transform,background-color] duration-500 ${hideHeader ? '-translate-y-full' : ''} ${isScrolled ? 'bg-[#FBF9F5]/90 backdrop-blur-md' : 'bg-[#FBF9F5]'}`}>
-                        <div className="relative h-[58px] px-4 flex items-center justify-between">
-                            <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className={fine}>
-                                <span className="text-[#C9A24B] text-[11px] leading-none" aria-hidden="true">✦</span>
-                                <span className={word}>Menü</span>
-                                <span className="absolute left-1 right-1 bottom-2 h-px bg-[#1A1918]/40 origin-left scale-x-100 group-active:scale-x-0 transition-transform" aria-hidden="true" />
-                            </button>
-                            <Link to="/" aria-label={siteTitle} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                                <img src="/logo-transparent.png" alt={siteTitle} className="h-9 w-auto select-none" draggable="false" />
-                            </Link>
-                            <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className={fine}>
-                                <span className={word}>Ara</span>
-                                <Search size={14} strokeWidth={1.4} />
-                                <span className="absolute left-1 right-1 bottom-2 h-px bg-[#1A1918]/40" aria-hidden="true" />
-                            </button>
-                        </div>
-                        <svg viewBox="0 0 390 10" preserveAspectRatio="none" className="block w-full h-[10px] text-[#1A1918]/30" aria-hidden="true">
-                            <path d="M0 6 C 90 1, 160 9, 230 5 S 340 2, 372 5" fill="none" stroke="currentColor" strokeWidth="0.8" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-                        </svg>
-                        <Plane size={9} strokeWidth={1.6} className="absolute right-3 bottom-[1px] rotate-45 text-[#C9A24B]" aria-hidden="true" />
-                    </header>
-                    <div className="lg:hidden h-[calc(68px+env(safe-area-inset-top))]" aria-hidden="true" />
-                </>
-            );
-        }
-        if (MNAV === 'g') {
-            // Bilet: logo solda; sağda bilet koçanı gibi kesik çizgili, açıkça "Menü" yazan kiremit düğme.
-            // Altında parmakla kaydırılan bölge şeridi; sağ kenardaki solma, şeridin kaydığını belli eder.
-            return (
-                <>
-                    <header className={`lg:hidden fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top)] transition-[transform,box-shadow] duration-500 bg-[#FBF9F5]/92 backdrop-blur-md ${hideHeader ? '-translate-y-full' : ''} ${isScrolled ? 'shadow-[0_12px_30px_-24px_rgba(26,25,24,0.7)]' : ''}`}>
-                        <div className="h-[56px] pl-4 pr-3 flex items-center justify-between">
-                            {mobileLogo('h-9')}
-                            <div className="flex items-center gap-2">
-                                <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-10 h-10 rounded-full border border-[#1A1918]/15 flex items-center justify-center text-[#1A1918] active:scale-95 transition-transform">
-                                    <Search size={16} strokeWidth={1.8} />
-                                </button>
-                                <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="relative h-10 flex items-stretch rounded-md bg-[#A34828] text-[#FBF9F5] shadow-[0_10px_22px_-12px_rgba(163,72,40,0.9)] active:scale-95 transition-transform">
-                                    <span className="flex items-center pl-3 pr-2.5">
-                                        <span className="flex flex-col gap-[4px]" aria-hidden="true">
-                                            <span className="block h-[1.6px] w-[16px] bg-current rounded-full" />
-                                            <span className="block h-[1.6px] w-[16px] bg-current rounded-full" />
-                                            <span className="block h-[1.6px] w-[16px] bg-current rounded-full" />
-                                        </span>
-                                    </span>
-                                    <span className="border-l border-dashed border-[#FBF9F5]/55" aria-hidden="true" />
-                                    <span className="flex items-center pl-2.5 pr-3 font-sans text-[11px] font-bold uppercase tracking-[0.18em]">Menü</span>
-                                    <span className="absolute left-[34px] -top-[4px] w-2 h-2 rounded-full bg-[#FBF9F5]" aria-hidden="true" />
-                                    <span className="absolute left-[34px] -bottom-[4px] w-2 h-2 rounded-full bg-[#FBF9F5]" aria-hidden="true" />
-                                </button>
-                            </div>
-                        </div>
-                        <div className="relative border-t border-[#1A1918]/10">
-                            <div className="overflow-x-auto no-scrollbar">
-                                <div className="flex items-center gap-2 px-4 h-11 whitespace-nowrap">
-                                    {regionMenuItems.map(r => (
-                                        <Link key={r._id} to={`/destination/${r._id}`} className={`shrink-0 px-3 py-1.5 rounded-full border font-sans text-[10.5px] font-bold uppercase tracking-[0.14em] transition-colors ${activeKey === r._id ? 'bg-[#1A1918] border-[#1A1918] text-[#FBF9F5]' : 'border-[#1A1918]/15 text-[#1A1918]'}`}>{r.name}</Link>
-                                    ))}
-                                    <span className="w-6 shrink-0" aria-hidden="true" />
-                                </div>
-                            </div>
-                            <span className="pointer-events-none absolute right-0 inset-y-0 w-10 bg-gradient-to-l from-[#FBF9F5] to-transparent" aria-hidden="true" />
-                        </div>
-                    </header>
-                    <div className="lg:hidden h-[calc(101px+env(safe-area-inset-top))]" aria-hidden="true" />
-                </>
-            );
-        }
-        if (MNAV === 'd') {
-            // Kenar sekmesi: çubuk yok. Logo ortada sayfanın üstünde; sağ kenarda dikey yazılı ince bir kiremit sekme menüyü açar.
-            return (
-                <>
-                    <div className="lg:hidden flex justify-center pt-[calc(16px+env(safe-area-inset-top))] pb-2">{mobileLogo('h-10')}</div>
-                    <div className={`lg:hidden fixed right-0 top-[26%] z-50 flex flex-col items-end gap-1.5 transition-transform duration-500 ${hideHeader ? 'translate-x-[70%]' : ''}`}>
-                        <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="w-9 py-4 rounded-l-xl bg-[#A34828] text-[#FBF9F5] flex flex-col items-center gap-3 shadow-[-8px_10px_24px_-14px_rgba(163,72,40,0.9)] active:translate-x-0.5 transition-transform">
-                            <Plane size={13} strokeWidth={2} className="rotate-45" />
-                            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.28em] [writing-mode:vertical-rl]">Rotalar</span>
-                        </button>
-                        <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-9 h-10 rounded-l-xl bg-[#FBF9F5] border border-r-0 border-[#1A1918]/15 text-[#1A1918] flex items-center justify-center shadow-[-6px_8px_20px_-14px_rgba(26,25,24,0.6)]">
-                            <Search size={15} strokeWidth={1.8} />
-                        </button>
-                    </div>
-                </>
-            );
-        }
-        if (MNAV === 'e') {
-            // Dergi künyesi: ortada logo, altında yana kaydırılan bölge adları. Bölge satırı kaydırırken üstte yapışık kalır.
-            return (
-                <>
-                    <div className="lg:hidden flex justify-center pt-[calc(14px+env(safe-area-inset-top))] pb-1">{mobileLogo('h-10')}</div>
-                    <div className={`lg:hidden sticky top-0 z-50 transition-[transform,background-color] duration-500 ${hideHeader ? '-translate-y-full' : ''} ${isScrolled ? 'bg-[#FBF9F5]/90 backdrop-blur-md' : 'bg-transparent'}`}>
-                        <div className="flex items-center border-y border-[#1A1918]/12">
-                            <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="shrink-0 w-11 h-10 flex items-center justify-center text-[#A34828] border-r border-[#1A1918]/12">
-                                {menuLines()}
-                            </button>
-                            <div className="flex-1 overflow-x-auto no-scrollbar">
-                                <div className="flex items-center gap-4 px-4 h-10 whitespace-nowrap">
-                                    {regionMenuItems.map((r, i) => (
-                                        <React.Fragment key={r._id}>
-                                            {i > 0 && <span className="text-[#A34828]/60 text-[8px]" aria-hidden="true">✦</span>}
-                                            <Link to={`/destination/${r._id}`} className={`font-sans text-[11px] font-bold uppercase tracking-[0.18em] ${activeKey === r._id ? 'text-[#A34828]' : 'text-[#1A1918]'}`}>{r.name}</Link>
-                                        </React.Fragment>
-                                    ))}
-                                </div>
-                            </div>
-                            <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="shrink-0 w-11 h-10 flex items-center justify-center text-[#1A1918] border-l border-[#1A1918]/12">
-                                <Search size={15} strokeWidth={1.8} />
-                            </button>
-                        </div>
-                    </div>
-                </>
-            );
-        }
-        if (MNAV === 'f') {
-            // Kitap ayracı: sağ üstten sarkan kiremit bir kurdele; uçağı ve menü çizgileri üstünde. Logo solda sayfada.
-            return (
-                <>
-                    <div className="lg:hidden flex items-center pl-5 pr-20 pt-[calc(16px+env(safe-area-inset-top))] pb-2">{mobileLogo('h-10')}</div>
-                    <div className={`lg:hidden fixed right-5 top-0 z-50 flex items-start gap-2 transition-transform duration-500 ${hideHeader ? '-translate-y-[62%]' : ''}`}>
-                        <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="mt-[calc(14px+env(safe-area-inset-top))] w-9 h-9 rounded-full bg-[#FBF9F5]/90 backdrop-blur border border-[#1A1918]/15 flex items-center justify-center text-[#1A1918]">
-                            <Search size={15} strokeWidth={1.8} />
-                        </button>
-                        <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="ribbon relative w-11 pt-[calc(14px+env(safe-area-inset-top))] pb-6 bg-[#A34828] text-[#FBF9F5] flex flex-col items-center gap-2.5 drop-shadow-[0_8px_10px_rgba(163,72,40,0.35)] active:translate-y-1 transition-transform">
-                            <Plane size={13} strokeWidth={2} className="rotate-[135deg]" />
-                            {menuLines('#FBF9F5')}
-                        </button>
-                    </div>
-                </>
-            );
-        }
-        if (MNAV === 'b') {
-            // Damga: çubuk yok. Logo sayfanın üstünde durur, sağ üstte dönen yazılı bir pasaport damgası menüyü açar.
-            return (
-                <>
-                    <div className="lg:hidden flex items-center pl-5 pr-24 pt-[calc(14px+env(safe-area-inset-top))] pb-2">{mobileLogo('h-10')}</div>
-                    <div className={`lg:hidden fixed right-3 top-[calc(10px+env(safe-area-inset-top))] z-50 flex items-center gap-2 transition-transform duration-500 ${hideHeader ? '-translate-y-[140%]' : ''}`}>
-                        <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-10 h-10 rounded-full bg-[#FBF9F5]/90 backdrop-blur border border-[#1A1918]/15 flex items-center justify-center text-[#1A1918] shadow-[0_8px_20px_-14px_rgba(26,25,24,0.7)]">
-                            <Search size={16} strokeWidth={1.8} />
-                        </button>
-                        <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="relative w-[58px] h-[58px] rounded-full bg-[#A34828] text-[#FBF9F5] flex items-center justify-center shadow-[0_12px_26px_-14px_rgba(163,72,40,0.9)] active:scale-95 transition-transform">
-                            <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full animate-[spin_18s_linear_infinite] motion-reduce:animate-none" aria-hidden="true">
-                                <defs><path id="stamp-ring" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" /></defs>
-                                <text fill="#FBF9F5" fontSize="10.5" letterSpacing="2.2" fontFamily="Times New Roman, serif" fontWeight="700">
-                                    <textPath href="#stamp-ring">ROTALAR ✦ MENÜ ✦ ROTALAR ✦ MENÜ ✦</textPath>
-                                </text>
-                            </svg>
-                            <span className="absolute inset-[9px] rounded-full border border-dashed border-[#FBF9F5]/50" aria-hidden="true" />
-                            <Plane size={15} strokeWidth={2} className="relative -rotate-45" />
-                        </button>
-                    </div>
-                </>
-            );
-        }
-        if (MNAV === 'c') {
-            // Kapsül: üstte kenarlardan ayrık, yüzen krem bir kapsül
-            return (
-                <>
-                    <div className={`lg:hidden fixed inset-x-3 top-[calc(10px+env(safe-area-inset-top))] z-50 transition-transform duration-500 ${hideHeader ? '-translate-y-[160%]' : ''}`}>
-                        <div className="h-[52px] pl-4 pr-1.5 flex items-center justify-between rounded-full bg-[#FBF9F5]/85 backdrop-blur-md border border-[#1A1918]/10 shadow-[0_14px_34px_-22px_rgba(26,25,24,0.7)]">
-                            {mobileLogo('h-8')}
-                            <div className="flex items-center gap-1">
-                                <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-10 h-10 rounded-full flex items-center justify-center text-[#1A1918]">
-                                    <Search size={17} strokeWidth={1.8} />
-                                </button>
-                                <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="h-10 pl-4 pr-3.5 rounded-full bg-[#1A1918] text-[#FBF9F5] flex items-center gap-2 active:scale-95 transition-transform">
-                                    <span className="font-sans text-[10px] font-bold uppercase tracking-[0.16em]">Menü</span>
-                                    {menuLines('#E7B58F')}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="lg:hidden h-[calc(72px+env(safe-area-inset-top))]" aria-hidden="true" />
-                </>
-            );
-        }
-        // Pul: posta pulu gibi tırtıklı alt kenarlı ince krem çubuk
-        return (
-            <>
-                <header className={`lg:hidden fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top)] transition-transform duration-500 ${hideHeader ? '-translate-y-full' : ''}`}>
-                    <div className="stamp-edge bg-[#F4F0E8] pb-[7px] drop-shadow-[0_6px_10px_rgba(26,25,24,0.10)]">
-                        <div className="h-[52px] px-4 flex items-center justify-between">
-                            {mobileLogo('h-8')}
-                            <div className="flex items-center gap-1.5">
-                                <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-9 h-9 rounded-full flex items-center justify-center text-[#1A1918]">
-                                    <Search size={17} strokeWidth={1.8} />
-                                </button>
-                                <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="h-9 pl-3.5 pr-3 rounded-full border border-[#A34828] text-[#A34828] flex items-center gap-2 active:scale-95 transition-transform">
-                                    <span className="font-sans text-[10px] font-bold uppercase tracking-[0.16em]">Rotalar</span>
-                                    {menuLines()}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </header>
-                <div className="lg:hidden h-[calc(62px+env(safe-area-inset-top))]" aria-hidden="true" />
-            </>
-        );
-    };
-
 
     const mobileItem = (i) => ({
         initial: { opacity: 0, y: reduceMotion ? 0 : 18 },
@@ -480,82 +186,46 @@ const Navbar = () => {
 
     const activeKey = regionMenuItems.find(r => r._id && location.pathname.includes(r._id))?._id
         || (isActive('/destinations') ? 'all' : isActive('/about') ? 'about' : (isActive('/contact') || isActive('/iletisim')) ? 'contact' : isActive('/') ? 'home' : null);
-    const pillKey = hoverKey || activeKey;
-
-    // Masaüstü kapsül menüsündeki tek bir öğe; üzerine gelinen öğenin arkasına kiremit renkli bir kapsül kayar
-    const pillItem = (k, label, { to, onClick, hasChildren, isOpen, children } = {}) => (
-        <div
-            key={k}
-            className="relative"
-            onMouseEnter={() => { setHoverKey(k); if (hasChildren !== undefined) setOpenRegionId(k); }}
-            onMouseLeave={() => { if (hasChildren !== undefined) setOpenRegionId(null); }}
-        >
-            {pillKey === k && (
-                <motion.span
-                    layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-[#A34828]"
-                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    aria-hidden="true"
-                />
-            )}
-            {to ? (
-                <Link to={to} className={`relative z-10 flex items-center gap-1 px-3.5 py-1.5 rounded-full font-sans text-[10.5px] font-bold uppercase tracking-[0.12em] whitespace-nowrap transition-colors duration-200 ${pillKey === k ? 'text-[#FBF9F5]' : 'text-[#1A1918]'}`}>
-                    {label}
-                </Link>
-            ) : (
-                <button onClick={onClick} aria-expanded={hasChildren ? isOpen : undefined} className={`relative z-10 flex items-center gap-1 px-3.5 py-1.5 rounded-full font-sans text-[10.5px] font-bold uppercase tracking-[0.12em] whitespace-nowrap cursor-pointer transition-colors duration-200 ${pillKey === k ? 'text-[#FBF9F5]' : 'text-[#1A1918]'}`}>
-                    {label}
-                    {hasChildren && <ChevronDown size={10} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />}
-                </button>
-            )}
-            {children}
-        </div>
-    );
+    // Masaüstü menüsündeki tek bir bağlantı: sade yazı, üzerine gelince kiremit renkli alt çizgi çizilir
+    const textItem = (k, label, { to, onClick, hasChildren, isOpen, children } = {}) => {
+        const cls = `nav-link flex items-center gap-1 py-2 font-sans text-[10.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-colors hover:text-[#A34828] ${activeKey === k ? 'is-active text-[#A34828]' : 'text-[#1A1918]'}`;
+        const dropdown = hasChildren !== undefined;
+        return (
+            <div
+                key={k}
+                className="relative"
+                onMouseEnter={dropdown ? () => setOpenRegionId(k) : undefined}
+                onMouseLeave={dropdown ? () => setOpenRegionId(null) : undefined}
+            >
+                {to ? (
+                    <Link to={to} className={cls}>{label}</Link>
+                ) : (
+                    <button onClick={onClick} aria-expanded={hasChildren ? isOpen : undefined} className={`${cls} cursor-pointer`}>
+                        {label}
+                        {hasChildren && <ChevronDown size={10} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />}
+                    </button>
+                )}
+                {children}
+            </div>
+        );
+    };
 
     return (
         <>
-            {/* Masaüstü: çubuk yok. Logo sayfanın üstüne doğrudan yazılmış gibi durur, menü yüzen bir kapsüldür. */}
-            <header
-                className={`site-header hidden lg:block sticky top-0 z-50 h-0 transition-transform duration-500 ${hideHeader ? '-translate-y-24' : 'translate-y-0'}`}
-            >
-                <div className="max-w-7xl mx-auto px-8 flex items-start justify-between pt-3 pointer-events-none" ref={dropdownRef}>
-                    <Link
-                        to="/"
-                        aria-label={siteTitle}
-                        className={`pointer-events-auto block origin-left transition-all duration-500 ${isScrolled ? 'opacity-0 -translate-y-3 scale-90 pointer-events-none' : 'opacity-100 translate-y-0 scale-100'}`}
-                    >
-                        <img src="/logo-transparent.png" alt={siteTitle} className="h-[46px] w-auto select-none" draggable="false" />
+            {/* Masaüstü: logo solda sayfanın üstünde, yanında sade yazı bağlantılar.
+                Arama ve menü kurdelesi (kitap ayracı) sağ üstte sabit durur; mobil ile aynı dil. */}
+            <header className="site-header hidden lg:block relative z-40">
+                <div className="max-w-7xl mx-auto pl-8 pr-[150px] h-[84px] flex items-center justify-between gap-6" ref={dropdownRef}>
+                    <Link to="/" aria-label={siteTitle} className="shrink-0">
+                        <img src="/logo-transparent.png" alt={siteTitle} className="h-[50px] w-auto select-none" draggable="false" />
                     </Link>
-
-                    <nav
-                        aria-label="Ana menü"
-                        onMouseLeave={() => setHoverKey(null)}
-                        className={`pointer-events-auto flex items-center gap-0.5 p-1 rounded-full border border-[#1A1918]/12 bg-[#FBF9F5]/80 backdrop-blur-md transition-shadow duration-500 ${isScrolled ? 'shadow-[0_14px_34px_-16px_rgba(26,25,24,0.45)]' : 'shadow-[0_6px_20px_-14px_rgba(26,25,24,0.35)]'}`}
-                    >
-                        <AnimatePresence initial={false}>
-                            {isScrolled && (
-                                <motion.div
-                                    key="mini-logo"
-                                    initial={{ width: 0, opacity: 0 }}
-                                    animate={{ width: 'auto', opacity: 1 }}
-                                    exit={{ width: 0, opacity: 0 }}
-                                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                                    className="overflow-hidden"
-                                >
-                                    <Link to="/" aria-label={siteTitle} className="block pl-3 pr-2">
-                                        <img src="/logo-transparent.png" alt="" className="h-7 w-auto max-w-none" draggable="false" />
-                                    </Link>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-
-                        {pillItem('home', 'Ana Sayfa', { to: '/' })}
+                    <nav aria-label="Ana menü" className="flex items-center gap-4 xl:gap-7">
                         {regionMenuItems.map((region) => {
                             if (!region._id) return null;
                             const kids = getChildren(region._id);
                             const hasChildren = kids.length > 0;
                             const isOpen = openRegionId === region._id;
-                            return pillItem(region._id, region.name, {
+                            return textItem(region._id, region.name, {
                                 onClick: () => { setOpenRegionId(null); navigate(`/destination/${region._id}`); },
                                 hasChildren,
                                 isOpen,
@@ -602,26 +272,46 @@ const Navbar = () => {
                                 ),
                             });
                         })}
-                        {pillItem('all', 'Tüm Rotalar', { to: '/destinations' })}
-                        {pillItem('about', 'Hakkımda', { to: '/about' })}
-                        {pillItem('contact', 'İletişim', { to: '/contact' })}
-
-                        <button
-                            onClick={() => setIsSearchOpen(v => !v)}
-                            onMouseEnter={() => setHoverKey(null)}
-                            className={`ml-0.5 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isSearchOpen ? 'bg-[#1A1918] text-[#FBF9F5]' : 'bg-[#1A1918]/[0.06] text-[#1A1918] hover:bg-[#1A1918] hover:text-[#FBF9F5]'}`}
-                            aria-label={isSearchOpen ? 'Aramayı kapat' : 'Yazılarda ara'}
-                            aria-expanded={isSearchOpen}
-                        >
-                            {isSearchOpen ? <X size={14} /> : <Search size={14} />}
-                        </button>
+                        {/* Dar masaüstünde bunlar kurdeledeki menüde */}
+                        <div className="hidden xl:contents">
+                            <span className="h-4 w-px bg-[#1A1918]/20" aria-hidden="true" />
+                            {textItem('all', 'Tüm Rotalar', { to: '/destinations' })}
+                        </div>
+                        <div className="hidden min-[1360px]:contents">
+                            {textItem('about', 'Hakkımda', { to: '/about' })}
+                            {textItem('contact', 'İletişim', { to: '/contact' })}
+                        </div>
                     </nav>
                 </div>
             </header>
-            {/* Masaüstünde logo ve kapsül sayfanın üstünde yüzer; içerik için yer aç */}
-            <div className="hidden lg:block h-[70px]" aria-hidden="true" />
 
-            {mobileHeader()}
+            {/* Mobil: logo solda sayfanın üstünde */}
+            <div className="lg:hidden flex items-center pl-5 pr-28 pt-[calc(16px+env(safe-area-inset-top))] pb-2">
+                <Link to="/" aria-label={siteTitle} className="shrink-0">
+                    <img src="/logo-transparent.png" alt={siteTitle} className="h-10 w-auto select-none" draggable="false" />
+                </Link>
+            </div>
+
+            {/* Arama ve menü kurdelesi: sağ üstten sarkan kiremit bir kitap ayracı. Aşağı kaydırınca yukarı çekilir. */}
+            <div className={`fixed top-0 right-5 lg:right-8 2xl:right-[calc((100vw_-_80rem)/2_+_2rem)] z-50 flex items-start gap-2 lg:gap-3 transition-transform duration-500 ${hideHeader ? '-translate-y-[62%]' : ''}`}>
+                <button
+                    onClick={() => setIsSearchOpen(v => !v)}
+                    aria-label={isSearchOpen ? 'Aramayı kapat' : 'Yazılarda ara'}
+                    aria-expanded={isSearchOpen}
+                    className={`mt-[calc(14px+env(safe-area-inset-top))] lg:mt-[22px] w-9 h-9 lg:w-10 lg:h-10 rounded-full backdrop-blur border flex items-center justify-center transition-colors ${isSearchOpen ? 'bg-[#1A1918] border-[#1A1918] text-[#FBF9F5]' : 'bg-[#FBF9F5]/90 border-[#1A1918]/15 text-[#1A1918] hover:border-[#A34828] hover:text-[#A34828]'}`}
+                >
+                    {isSearchOpen ? <X size={15} strokeWidth={1.8} /> : <Search size={15} strokeWidth={1.8} />}
+                </button>
+                <button
+                    onClick={() => setIsMobileMenuOpen(true)}
+                    aria-label="Menüyü aç"
+                    aria-expanded={isMobileMenuOpen}
+                    className="ribbon group relative w-11 lg:w-12 pt-[calc(14px+env(safe-area-inset-top))] lg:pt-[22px] pb-6 lg:pb-7 lg:hover:pb-9 bg-[#A34828] text-[#FBF9F5] flex flex-col items-center gap-2.5 drop-shadow-[0_8px_10px_rgba(163,72,40,0.35)] active:translate-y-1 transition-[padding,transform] duration-300"
+                >
+                    <Plane size={13} strokeWidth={2} className="rotate-[135deg]" />
+                    {menuLines('#FBF9F5')}
+                </button>
+            </div>
 
             {/* Arama: üstten açılan panel (masaüstü ve mobil) */}
             <AnimatePresence>
@@ -675,12 +365,12 @@ const Navbar = () => {
                         animate={{ clipPath: 'inset(0 0 0% 0)' }}
                         exit={{ clipPath: reduceMotion ? 'inset(0 0 0 0)' : 'inset(0 0 100% 0)', opacity: reduceMotion ? 0 : 1 }}
                         transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
-                        className="fixed inset-0 z-[9999] lg:hidden flex flex-col paper-grain"
+                        className="fixed inset-0 z-[9999] flex flex-col paper-grain"
                         role="dialog"
                         aria-modal="true"
                         aria-label="Menü"
                     >
-                        <div className="px-4 h-[72px] border-b border-[#1A1918]/15 flex items-center justify-between">
+                        <div className="px-4 lg:px-8 h-[72px] border-b border-[#1A1918]/15 flex items-center justify-between">
                             <Link to="/" onClick={closeMobile} className="flex items-center gap-2">
                                 <img src="/logo-transparent.png" alt="Ceylan.m.e." className="h-9 w-auto" />
                             </Link>
@@ -693,7 +383,7 @@ const Navbar = () => {
                             </button>
                         </div>
 
-                        <div className="flex-1 overflow-y-auto px-6 pt-6 pb-8">
+                        <div className="flex-1 overflow-y-auto px-6 pt-6 pb-8 w-full lg:max-w-3xl lg:mx-auto lg:pt-12">
                             <motion.span {...mobileItem(0)} className="font-sans text-[10px] font-bold text-[#A34828] uppercase tracking-[0.25em] flex items-center gap-2 mb-3">
                                 <Plane size={12} aria-hidden="true" /> Rotalar
                             </motion.span>
