@@ -968,3 +968,6 @@ body * {
   -webkit-mask: radial-gradient(circle 5px at 50% 100%, transparent 98%, #000) 50% 100% / 14px 100% repeat-x;
   mask: radial-gradient(circle 5px at 50% 100%, transparent 98%, #000) 50% 100% / 14px 100% repeat-x;
 }
+
+/* Mobil menü: kitap ayracı kurdelesi (altı çentikli) */
+.ribbon { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 12px), 0 100%); }

@@ -171,7 +171,7 @@ const Navbar = () => {
 
     const closeMobile = () => setIsMobileMenuOpen(false);
 
-    const MNAV = (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mnav')) || 'a';
+    const MNAV = (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mnav')) || 'd';
     const menuLines = (color = 'currentColor') => (
         <span className="flex flex-col items-end gap-[4px]" aria-hidden="true">
             <span className="block h-[1.5px] w-[16px] rounded-full" style={{ background: color }} />
@@ -184,6 +184,68 @@ const Navbar = () => {
         </Link>
     );
     const mobileHeader = () => {
+        if (MNAV === 'd') {
+            // Kenar sekmesi: çubuk yok. Logo ortada sayfanın üstünde; sağ kenarda dikey yazılı ince bir kiremit sekme menüyü açar.
+            return (
+                <>
+                    <div className="lg:hidden flex justify-center pt-[calc(16px+env(safe-area-inset-top))] pb-2">{mobileLogo('h-10')}</div>
+                    <div className={`lg:hidden fixed right-0 top-[26%] z-50 flex flex-col items-end gap-1.5 transition-transform duration-500 ${hideHeader ? 'translate-x-[70%]' : ''}`}>
+                        <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="w-9 py-4 rounded-l-xl bg-[#A34828] text-[#FBF9F5] flex flex-col items-center gap-3 shadow-[-8px_10px_24px_-14px_rgba(163,72,40,0.9)] active:translate-x-0.5 transition-transform">
+                            <Plane size={13} strokeWidth={2} className="rotate-45" />
+                            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.28em] [writing-mode:vertical-rl]">Rotalar</span>
+                        </button>
+                        <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="w-9 h-10 rounded-l-xl bg-[#FBF9F5] border border-r-0 border-[#1A1918]/15 text-[#1A1918] flex items-center justify-center shadow-[-6px_8px_20px_-14px_rgba(26,25,24,0.6)]">
+                            <Search size={15} strokeWidth={1.8} />
+                        </button>
+                    </div>
+                </>
+            );
+        }
+        if (MNAV === 'e') {
+            // Dergi künyesi: ortada logo, altında yana kaydırılan bölge adları. Bölge satırı kaydırırken üstte yapışık kalır.
+            return (
+                <>
+                    <div className="lg:hidden flex justify-center pt-[calc(14px+env(safe-area-inset-top))] pb-1">{mobileLogo('h-10')}</div>
+                    <div className={`lg:hidden sticky top-0 z-50 transition-[transform,background-color] duration-500 ${hideHeader ? '-translate-y-full' : ''} ${isScrolled ? 'bg-[#FBF9F5]/90 backdrop-blur-md' : 'bg-transparent'}`}>
+                        <div className="flex items-center border-y border-[#1A1918]/12">
+                            <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="shrink-0 w-11 h-10 flex items-center justify-center text-[#A34828] border-r border-[#1A1918]/12">
+                                {menuLines()}
+                            </button>
+                            <div className="flex-1 overflow-x-auto no-scrollbar">
+                                <div className="flex items-center gap-4 px-4 h-10 whitespace-nowrap">
+                                    {regionMenuItems.map((r, i) => (
+                                        <React.Fragment key={r._id}>
+                                            {i > 0 && <span className="text-[#A34828]/60 text-[8px]" aria-hidden="true">✦</span>}
+                                            <Link to={`/destination/${r._id}`} className={`font-sans text-[11px] font-bold uppercase tracking-[0.18em] ${activeKey === r._id ? 'text-[#A34828]' : 'text-[#1A1918]'}`}>{r.name}</Link>
+                                        </React.Fragment>
+                                    ))}
+                                </div>
+                            </div>
+                            <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="shrink-0 w-11 h-10 flex items-center justify-center text-[#1A1918] border-l border-[#1A1918]/12">
+                                <Search size={15} strokeWidth={1.8} />
+                            </button>
+                        </div>
+                    </div>
+                </>
+            );
+        }
+        if (MNAV === 'f') {
+            // Kitap ayracı: sağ üstten sarkan kiremit bir kurdele; uçağı ve menü çizgileri üstünde. Logo solda sayfada.
+            return (
+                <>
+                    <div className="lg:hidden flex items-center pl-5 pr-20 pt-[calc(16px+env(safe-area-inset-top))] pb-2">{mobileLogo('h-10')}</div>
+                    <div className={`lg:hidden fixed right-5 top-0 z-50 flex items-start gap-2 transition-transform duration-500 ${hideHeader ? '-translate-y-[62%]' : ''}`}>
+                        <button onClick={() => setIsSearchOpen(v => !v)} aria-label="Ara" className="mt-[calc(14px+env(safe-area-inset-top))] w-9 h-9 rounded-full bg-[#FBF9F5]/90 backdrop-blur border border-[#1A1918]/15 flex items-center justify-center text-[#1A1918]">
+                            <Search size={15} strokeWidth={1.8} />
+                        </button>
+                        <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Menüyü aç" className="ribbon relative w-11 pt-[calc(14px+env(safe-area-inset-top))] pb-6 bg-[#A34828] text-[#FBF9F5] flex flex-col items-center gap-2.5 drop-shadow-[0_8px_10px_rgba(163,72,40,0.35)] active:translate-y-1 transition-transform">
+                            <Plane size={13} strokeWidth={2} className="rotate-[135deg]" />
+                            {menuLines('#FBF9F5')}
+                        </button>
+                    </div>
+                </>
+            );
+        }
         if (MNAV === 'b') {
             // Damga: çubuk yok. Logo sayfanın üstünde durur, sağ üstte dönen yazılı bir pasaport damgası menüyü açar.
             return (
