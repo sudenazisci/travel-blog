@@ -18,11 +18,9 @@ const Navbar = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isHidden, setIsHidden] = useState(false);
     const [openMobileRegion, setOpenMobileRegion] = useState(null);
-    const [isStuck, setIsStuck] = useState(false);
     const [hoverKey, setHoverKey] = useState(null);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchText, setSearchText] = useState('');
-    const mastheadRef = useRef(null);
     const searchInputRef = useRef(null);
     const reduceMotion = useReducedMotion();
 
@@ -51,9 +49,7 @@ const Navbar = () => {
             requestAnimationFrame(() => {
                 const y = window.scrollY;
                 setIsScrolled(y > 15);
-                const mh = mastheadRef.current ? mastheadRef.current.offsetHeight : 0;
-                setIsStuck(y >= mh - 1);
-                if (y < 320) setIsHidden(false);
+                if (y < 160) setIsHidden(false);
                 else if (y > lastY + 6) setIsHidden(true);
                 else if (y < lastY - 6) setIsHidden(false);
                 lastY = y;
@@ -86,8 +82,6 @@ const Navbar = () => {
         setIsMobileMenuOpen(false);
         navigate(`/?search=${encodeURIComponent(q)}`);
     };
-
-    const todayLabel = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
     // Close dropdown on outside click
     useEffect(() => {
@@ -185,35 +179,11 @@ const Navbar = () => {
 
     return (
         <>
-            {/* Dergi kapağı gibi üst başlık (yalnızca masaüstü, sayfayla birlikte kayar) */}
-            <div ref={mastheadRef} className="hidden lg:block">
-                <div className="max-w-7xl mx-auto px-8">
-                    <div className="flex items-center justify-between py-2 border-b border-[#1A1918]/10 font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-[#78746D]">
-                        <span className="first-letter:uppercase">{todayLabel}</span>
-                        <div className="flex items-center gap-4">
-                            <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-[#A34828] transition-colors"><Instagram size={12} /> Instagram</a>
-                            <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-[#A34828] transition-colors"><Youtube size={12} /> YouTube</a>
-                            <Link to="/contact" className="hover:text-[#A34828] transition-colors">İş Birliği</Link>
-                        </div>
-                    </div>
-                    <div className="grid grid-cols-3 items-center py-5">
-                        <span className="font-serif italic text-sm text-[#4A4744]">Kişisel seyahat günlüğü</span>
-                        <Link to="/" className="justify-self-center group" aria-label={siteTitle}>
-                            <img src="/logo.png" alt={siteTitle} className="h-16 w-auto object-contain mix-blend-multiply transition-transform duration-500 group-hover:-rotate-2 group-hover:scale-105" />
-                        </Link>
-                        <div className="justify-self-end flex items-center gap-2 font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-[#A34828]">
-                            <Plane size={13} aria-hidden="true" />
-                            <span>Rotalar · Rehberler · Hikâyeler</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <header className={`site-header sticky top-0 z-50 transition-[transform,background-color,box-shadow] duration-300 ${hideHeader ? '-translate-y-full' : 'translate-y-0'} ${isStuck
+            <header className={`site-header sticky top-0 z-50 transition-[transform,background-color,box-shadow] duration-300 ${hideHeader ? '-translate-y-full' : 'translate-y-0'} ${isScrolled
                     ? 'bg-[#FBF9F5]/92 backdrop-blur-md shadow-[0_10px_28px_-20px_rgba(26,25,24,0.55)]'
-                    : 'bg-[#FBF9F5] lg:bg-transparent'
+                    : 'bg-[#FBF9F5]'
                 }`}>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 lg:h-14 gap-3" ref={dropdownRef}>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-14 lg:h-12 gap-3" ref={dropdownRef}>
 
                     {/* Mobil: menü düğmesi */}
                     <button
@@ -225,18 +195,18 @@ const Navbar = () => {
                         <span className="burger-lines" aria-hidden="true"><span /><span /><span /></span>
                     </button>
 
-                    {/* Logo: mobilde ortada, masaüstünde yapışınca soldan kayarak gelir */}
+                    {/* Logo: mobilde ortada, masaüstünde solda */}
                     <Link
                         to="/"
                         aria-label={siteTitle}
-                        className={`flex items-center shrink-0 group min-h-[44px] transition-all duration-500 lg:overflow-hidden ${isStuck ? 'lg:max-w-[140px] lg:opacity-100 lg:mr-2' : 'lg:max-w-0 lg:opacity-0 lg:mr-0'}`}
+                        className="flex items-center shrink-0 group min-h-[44px]"
                     >
-                        <img src="/logo.png" alt={siteTitle} className="h-8 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:-rotate-2" />
+                        <img src="/logo.png" alt={siteTitle} className="h-7 lg:h-8 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:-rotate-2" />
                     </Link>
 
                     {/* Masaüstü bağlantıları; üzerine gelinen bağlantıya küçük bir uçak uçar */}
                     <nav
-                        className={`hidden lg:flex items-center gap-1 flex-1 ${isStuck ? 'justify-start' : 'justify-center'}`}
+                        className="hidden lg:flex items-center justify-center gap-0.5 flex-1"
                         aria-label="Ana menü"
                         onMouseLeave={() => setHoverKey(null)}
                     >
@@ -250,7 +220,7 @@ const Navbar = () => {
                                 </motion.span>
                             ) : null);
                             const item = (k, content, extra = {}) => (
-                                <div key={k} className="relative px-2.5 py-3" onMouseEnter={() => { setHoverKey(k); if (extra.onEnter) extra.onEnter(); }} onMouseLeave={extra.onLeave}>
+                                <div key={k} className="relative px-2 py-3" onMouseEnter={() => { setHoverKey(k); if (extra.onEnter) extra.onEnter(); }} onMouseLeave={extra.onLeave}>
                                     <Marker k={k} />
                                     {content}
                                     {extra.after}
