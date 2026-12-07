@@ -186,15 +186,136 @@ const Navbar = () => {
 
     return (
         <>
-            {/* Logo solda sayfanın üstünde; telefonda ve masaüstünde aynı. Menü sağ üstteki kitap ayracında. */}
-            <div className="max-w-7xl mx-auto flex items-center pl-5 pr-28 lg:pl-8 lg:pr-[150px] pt-[calc(16px+env(safe-area-inset-top))] lg:pt-[18px] pb-2 lg:pb-3">
+            {/* Masaüstü: sitenin önceki (canlıdaki) menüsü, değiştirilmedi */}
+            <header className={`hidden lg:block sticky top-0 z-50 transition-all duration-300 ${isScrolled
+                    ? 'bg-white/95 backdrop-blur-md border-b border-[#1A1918]/15 py-2 shadow-xs'
+                    : 'bg-white border-b border-[#1A1918]/15 py-3'
+                }`}>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-12" ref={dropdownRef}>
+
+                    {/* Left: Clean Logo Image (Without double text) */}
+                    <Link to="/" className="flex items-center shrink-0 group min-h-[44px]">
+                        <img
+                            src="/logo.png"
+                            alt={siteTitle}
+                            className="h-8 sm:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                        />
+                    </Link>
+
+                    {/* Center: Region Links with Hover & Click City Panels */}
+                    <nav className="hidden lg:flex items-center space-x-5 shrink-0">
+                        {regionMenuItems.map((region, idx) => {
+                            if (!region._id) return null;
+                            const children = getChildren(region._id);
+                            const hasChildren = children.length > 0;
+                            const isRegionActive = location.pathname.includes(region._id);
+                            const isOpen = openRegionId === region._id;
+
+                            return (
+                                <div
+                                    key={region._id || idx}
+                                    className="relative group py-2"
+                                    onMouseEnter={() => setOpenRegionId(region._id)}
+                                    onMouseLeave={() => setOpenRegionId(null)}
+                                >
+                                    <button
+                                        onClick={() => {
+                                            if (isOpen) setOpenRegionId(null);
+                                            else setOpenRegionId(region._id);
+                                            navigate(`/destination/${region._id}`);
+                                        }}
+                                        className={`font-sans text-[11px] font-bold uppercase tracking-wider transition-colors py-1 flex items-center gap-1 cursor-pointer ${isRegionActive
+                                                ? 'text-[#A34828] border-b-2 border-[#A34828]'
+                                                : 'text-[#1A1918] hover:text-[#A34828]'
+                                            }`}
+                                    >
+                                        <span>{region.name}</span>
+                                        {hasChildren && <ChevronDown size={11} className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#A34828]' : ''}`} />}
+                                    </button>
+
+                                    {/* City Panel Dropdown */}
+                                    <AnimatePresence>
+                                        {(isOpen && hasChildren) && (
+                                            <motion.div
+                                                initial={{ opacity: 0, y: 5 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                exit={{ opacity: 0, y: 5 }}
+                                                transition={{ duration: 0.15 }}
+                                                className="absolute top-full left-0 min-w-[200px] bg-white border border-[#1A1918]/15 shadow-xl z-50 p-2 space-y-1"
+                                            >
+                                                <div className="font-sans text-[9px] font-bold text-[#A34828] uppercase tracking-widest px-2.5 py-1 border-b border-[#1A1918]/10 mb-1">
+                                                    {region.name} ŞEHİRLERİ
+                                                </div>
+                                                {children.map(child => (
+                                                    <Link
+                                                        key={child._id}
+                                                        to={`/destination/${child._id}`}
+                                                        onClick={() => setOpenRegionId(null)}
+                                                        className="block px-2.5 py-1.5 font-sans text-[11px] font-semibold text-[#1A1918] hover:text-[#A34828] hover:bg-[#F4F0E8] transition-colors uppercase tracking-wider"
+                                                    >
+                                                        {child.name}
+                                                    </Link>
+                                                ))}
+                                                <Link
+                                                    to={`/destination/${region._id}`}
+                                                    onClick={() => setOpenRegionId(null)}
+                                                    className="block px-2.5 py-1.5 font-sans text-[10px] font-bold text-[#A34828] hover:bg-[#F4F0E8] transition-colors uppercase tracking-wider border-t border-[#1A1918]/10 mt-1"
+                                                >
+                                                    Tüm {region.name} Rehberleri →
+                                                </Link>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+                                </div>
+                            );
+                        })}
+
+                        <Link
+                            to="/destinations"
+                            className={`font-sans text-[11px] font-bold uppercase tracking-wider transition-colors py-1 ${isActive('/destinations') ? 'text-[#A34828] border-b-2 border-[#A34828]' : 'text-[#1A1918] hover:text-[#A34828]'
+                                }`}
+                        >
+                            TÜM ROTALAR
+                        </Link>
+                    </nav>
+
+                    {/* Right Info Links: Ana Sayfa + Hakkımda + İletişim */}
+                    <div className="hidden lg:flex items-center space-x-4 shrink-0 font-sans text-[11px] font-bold uppercase tracking-wider">
+                        <Link
+                            to="/"
+                            className={`transition-colors py-1 ${isActive('/') ? 'text-[#A34828] border-b-2 border-[#A34828]' : 'text-[#1A1918] hover:text-[#A34828]'
+                                }`}
+                        >
+                            ANA SAYFA
+                        </Link>
+                        <Link
+                            to="/about"
+                            className={`transition-colors py-1 ${isActive('/about') ? 'text-[#A34828] border-b-2 border-[#A34828]' : 'text-[#1A1918] hover:text-[#A34828]'
+                                }`}
+                        >
+                            HAKKIMDA
+                        </Link>
+                        <Link
+                            to="/contact"
+                            className={`transition-colors py-1 ${isActive('/contact') ? 'text-[#A34828] border-b-2 border-[#A34828]' : 'text-[#1A1918] hover:text-[#A34828]'
+                                }`}
+                        >
+                            İLETİŞİM
+                        </Link>
+                    </div>
+
+                </div>
+            </header>
+            {/* Mobil: logo solda sayfanın üstünde. Menü sağ üstteki kitap ayracında. */}
+            <div className="lg:hidden flex items-center pl-5 pr-28 pt-[calc(16px+env(safe-area-inset-top))] pb-2">
                 <Link to="/" aria-label={siteTitle} className="shrink-0">
-                    <img src="/logo-transparent.png" alt={siteTitle} className="h-10 lg:h-[50px] w-auto select-none" draggable="false" />
+                    <img src="/logo-transparent.png" alt={siteTitle} className="h-10 w-auto select-none" draggable="false" />
                 </Link>
             </div>
 
+
             {/* Arama ve menü kurdelesi: sağ üstten sarkan kiremit bir kitap ayracı. Aşağı kaydırınca yukarı çekilir. */}
-            <div className={`fixed top-0 right-5 lg:right-[max(2rem,calc((100vw_-_80rem)/2_+_2rem))] z-50 flex items-start gap-2 lg:gap-3 transition-transform duration-500 ${hideHeader ? '-translate-y-[62%]' : ''}`}>
+            <div className={`lg:hidden fixed top-0 right-5 z-50 flex items-start gap-2 lg:gap-3 transition-transform duration-500 ${hideHeader ? '-translate-y-[62%]' : ''}`}>
                 <button
                     onClick={() => setIsSearchOpen(v => !v)}
                     aria-label={isSearchOpen ? 'Aramayı kapat' : 'Yazılarda ara'}
@@ -213,7 +334,6 @@ const Navbar = () => {
                     {menuLines('#FBF9F5')}
                 </button>
             </div>
-
             {/* Arama: üstten açılan panel (masaüstü ve mobil) */}
             <AnimatePresence>
                 {isSearchOpen && (

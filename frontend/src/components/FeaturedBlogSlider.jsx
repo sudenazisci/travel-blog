@@ -117,26 +117,24 @@ const FeaturedBlogSlider = ({ blogs = [], featuredBlogs = [] }) => {
                         transition={{ duration: 0.9, ease: [0.25, 1, 0.5, 1] }}
                         className="absolute inset-0 z-10"
                     >
-                        {/* Yavaş yakınlaşan kapak fotoğrafı (Ken Burns) */}
-                        <motion.div
-                            className="absolute inset-0 bg-cover bg-center will-change-transform"
-                            initial={{ scale: reduceMotion ? 1 : 1.02 }}
-                            animate={{ scale: reduceMotion ? 1 : 1.14 }}
+                        {/* Kapak fotoğrafı: hafifçe uzaklaşan yavaş hareket (Ken Burns).
+                            Büyükten küçüğe gittiği için tarayıcı fotoğrafı hiç büyütmüyor, netlik bozulmuyor. */}
+                        <motion.img
+                            src={getImageUrl(currentSlide.image)}
+                            alt=""
+                            loading="eager"
+                            fetchpriority="high"
+                            decoding="async"
+                            draggable="false"
+                            className="absolute inset-0 w-full h-full object-cover select-none"
+                            initial={{ scale: reduceMotion ? 1 : 1.08 }}
+                            animate={{ scale: 1 }}
                             transition={{ duration: (SLIDE_MS / 1000) + 3, ease: 'linear' }}
                             style={{
-                                backgroundImage: `url('${getImageUrl(currentSlide.image)}')`,
-                                backgroundPosition: `center ${currentSlide.imagePosition || '50%'}`,
+                                objectPosition: `center ${currentSlide.imagePosition || '50%'}`,
                                 transformOrigin: currentIndex % 2 ? '30% 40%' : '70% 60%'
                             }}
-                        >
-                            <img
-                                src={getImageUrl(currentSlide.image)}
-                                alt=""
-                                loading="eager"
-                                fetchpriority="high"
-                                className="hidden"
-                            />
-                        </motion.div>
+                        />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#1A1918] via-[#1A1918]/45 to-transparent"></div>
                         <div className="absolute inset-0 bg-gradient-to-r from-[#1A1918]/40 to-transparent"></div>
 
