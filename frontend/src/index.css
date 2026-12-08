@@ -926,3 +926,28 @@ body * {
 
 /* Gece menüsünde altın alt çizgi */
 .nav-link-gold::after { background: #C9A24B; }
+
+/* Kiremit bantta krem alt çizgi */
+.nav-link-cream::after { background: #FBF9F5; }
+
+/* Biniş kartı menü: koçan kesik çizgisi ve yarım daire çentikler */
+.pass-cut { position: relative; width: 0; border-left: 1.5px dashed rgba(26,25,24,0.25); margin: 10px 0; }
+.pass-cut::before, .pass-cut::after {
+  content: ''; position: absolute; left: -8px; width: 14px; height: 14px; border-radius: 9999px;
+  background: #F4F0E8; border: 1px solid rgba(26,25,24,0.15);
+}
+.pass-cut::before { top: -18px; clip-path: inset(50% 0 0 0); }
+.pass-cut::after { bottom: -18px; clip-path: inset(0 0 50% 0); }
+
+/* Rota menü: duraklar noktalı yol üzerinde */
+.route-line::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%;
+  border-top: 1.5px dashed rgba(163,72,40,0.35); transform: translateY(-50%); z-index: 0;
+}
+.route-stop { z-index: 1; background: #FBF9F5; }
+.route-dot {
+  position: absolute; top: -9px; width: 7px; height: 7px; border-radius: 9999px;
+  background: #FBF9F5; border: 1.5px solid #A34828; transition: transform .3s, background .3s;
+}
+.route-stop:hover .route-dot, .route-dot.is-on { background: #A34828; transform: scale(1.35); }
+.route-plane { position: absolute; right: -10px; top: 50%; transform: translateY(-50%) rotate(45deg); z-index: 1; background: #FBF9F5; }
