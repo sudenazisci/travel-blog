@@ -4,7 +4,15 @@ import SEO from '../components/SEO';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import axios from 'axios';
+import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUpRight, Copy, Check, Mail, Instagram, Youtube, Handshake } from 'lucide-react';
+
+const cardIn = (i) => ({
+    initial: { opacity: 0, y: 26, rotate: i % 2 ? 1.2 : -1.2 },
+    whileInView: { opacity: 1, y: 0, rotate: 0 },
+    viewport: { once: true, amount: 0.3 },
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: i * 0.1 },
+});
 
 const Contact = () => {
     const [settings, setSettings] = useState(null);
@@ -50,13 +58,45 @@ const Contact = () => {
                         <p className="font-sans text-sm sm:text-base text-[#2D2B29] leading-relaxed max-w-md">
                             Bir seyahat önerisi, marka iş birliği teklifi veya yayın projeleriniz için doğrudan kanallarımdan bana ulaşabilirsiniz.
                         </p>
+
+                        <svg className="contact-flight w-full max-w-sm h-16 text-[#A34828]" viewBox="0 0 320 64" fill="none" aria-hidden="true">
+                            <path id="contact-route" d="M6 54 C 90 54, 120 8, 210 16 S 300 40, 314 30" stroke="currentColor" strokeWidth="1.3" strokeDasharray="2 6" strokeLinecap="round" opacity="0.7" />
+                            <circle cx="6" cy="54" r="3.5" fill="currentColor" />
+                            <circle cx="314" cy="30" r="5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                            <circle cx="314" cy="30" r="2" fill="currentColor" />
+                            <g className="contact-plane">
+                                <path d="M-7 0 L7 0 M0 0 L-4 -6 M0 0 L-4 6 M-6 0 L-8 -3 M-6 0 L-8 3" stroke="#1A1918" strokeWidth="1.6" strokeLinecap="round" />
+                                <animateMotion dur="7s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.45 0 0.55 1">
+                                    <mpath href="#contact-route" />
+                                </animateMotion>
+                            </g>
+                        </svg>
                     </div>
 
                     {/* RIGHT COLUMN: Stylish Distinct Card Boxes ("Kutucuk Kutucuk") */}
                     <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
                         
                         {/* 01. E-POSTA KUTUSU */}
-                        <div className="border border-[#1A1918]/15 bg-[#F4F0E8] p-6 flex flex-col justify-between space-y-4 group hover:border-[#A34828] transition-colors shadow-xs">
+                        <motion.div {...cardIn(0)} className="airmail-card relative border border-[#1A1918]/15 bg-[#F4F0E8] p-6 pt-7 flex flex-col justify-between space-y-4 group hover:border-[#A34828] hover:-translate-y-1 hover:shadow-[0_18px_30px_-22px_rgba(26,25,24,0.55)] transition-all duration-300">
+                            <AnimatePresence>
+                                {copiedEmail && (
+                                    <motion.svg
+                                        key="copied"
+                                        className="absolute right-6 top-14 w-24 h-24 text-[#A34828] pointer-events-none z-10"
+                                        viewBox="0 0 120 120"
+                                        aria-hidden="true"
+                                        initial={{ opacity: 0, scale: 1.8, rotate: -24 }}
+                                        animate={{ opacity: 0.9, scale: 1, rotate: -12 }}
+                                        exit={{ opacity: 0 }}
+                                        transition={{ type: 'spring', stiffness: 480, damping: 20 }}
+                                    >
+                                        <circle cx="60" cy="60" r="52" fill="#FBF9F5" fillOpacity="0.6" stroke="currentColor" strokeWidth="2.5" />
+                                        <circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" strokeWidth="1" />
+                                        <text x="60" y="57" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="currentColor" fontFamily="monospace" letterSpacing="1.5">KOPYALANDI</text>
+                                        <text x="60" y="72" textAnchor="middle" fontSize="7" fill="currentColor" fontFamily="monospace" letterSpacing="1">CEYLAN.M.E</text>
+                                    </motion.svg>
+                                )}
+                            </AnimatePresence>
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2 font-sans text-xs font-bold">
@@ -93,10 +133,10 @@ const Contact = () => {
                                     <ArrowUpRight size={18} />
                                 </a>
                             </div>
-                        </div>
+                        </motion.div>
 
                         {/* 02. INSTAGRAM KUTUSU */}
-                        <div className="border border-[#1A1918]/15 bg-[#F4F0E8] p-6 flex flex-col justify-between space-y-4 group hover:border-[#A34828] transition-colors shadow-xs">
+                        <motion.div {...cardIn(1)} className="airmail-card relative border border-[#1A1918]/15 bg-[#F4F0E8] p-6 pt-7 flex flex-col justify-between space-y-4 group hover:border-[#A34828] hover:-translate-y-1 hover:shadow-[0_18px_30px_-22px_rgba(26,25,24,0.55)] transition-all duration-300">
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2 font-sans text-xs font-bold">
@@ -129,10 +169,10 @@ const Contact = () => {
                                     <ArrowUpRight size={14} />
                                 </a>
                             </div>
-                        </div>
+                        </motion.div>
 
                         {/* 03. YOUTUBE KUTUSU */}
-                        <div className="border border-[#1A1918]/15 bg-[#F4F0E8] p-6 flex flex-col justify-between space-y-4 group hover:border-[#A34828] transition-colors shadow-xs">
+                        <motion.div {...cardIn(2)} className="airmail-card relative border border-[#1A1918]/15 bg-[#F4F0E8] p-6 pt-7 flex flex-col justify-between space-y-4 group hover:border-[#A34828] hover:-translate-y-1 hover:shadow-[0_18px_30px_-22px_rgba(26,25,24,0.55)] transition-all duration-300">
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2 font-sans text-xs font-bold">
@@ -165,10 +205,10 @@ const Contact = () => {
                                     <ArrowUpRight size={14} />
                                 </a>
                             </div>
-                        </div>
+                        </motion.div>
 
                         {/* 04. MARKA İŞ BİRLİKLERİ KUTUSU */}
-                        <div className="border border-[#1A1918]/15 bg-[#F4F0E8] p-6 flex flex-col justify-between space-y-4 group hover:border-[#A34828] transition-colors shadow-xs">
+                        <motion.div {...cardIn(3)} className="airmail-card relative border border-[#1A1918]/15 bg-[#F4F0E8] p-6 pt-7 flex flex-col justify-between space-y-4 group hover:border-[#A34828] hover:-translate-y-1 hover:shadow-[0_18px_30px_-22px_rgba(26,25,24,0.55)] transition-all duration-300">
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2 font-sans text-xs font-bold">
@@ -199,7 +239,7 @@ const Contact = () => {
                                     <ArrowUpRight size={14} />
                                 </a>
                             </div>
-                        </div>
+                        </motion.div>
 
                     </div>
 
