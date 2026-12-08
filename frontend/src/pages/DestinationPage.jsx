@@ -19,6 +19,8 @@ const DestinationPage = () => {
 
     const [destination, setDestination] = useState(null);
     const [blogs, setBlogs] = useState([]);
+    const [parentDestination, setParentDestination] = useState(null);
+    const [heroIndex, setHeroIndex] = useState(0);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -45,6 +47,19 @@ const DestinationPage = () => {
                 if (!isMounted) return;
 
                 setDestination(currentDestination || null);
+                setHeroIndex(0);
+
+                // Alt bölge ise (ör. Kuzey Amerika içindeki Bahamalar) üst bölgeyi bul
+                const parentId = currentDestination?.parent
+                    ? typeof currentDestination.parent === 'object'
+                        ? currentDestination.parent._id
+                        : currentDestination.parent
+                    : null;
+                setParentDestination(
+                    parentId
+                        ? allDestinations.find((item) => item && String(item._id) === String(parentId)) || null
+                        : null
+                );
 
                 if (!currentDestination) {
                     setBlogs([]);
@@ -132,26 +147,19 @@ const DestinationPage = () => {
     const isEurope =
         destination.name?.trim().toLocaleUpperCase('tr-TR') === 'AVRUPA';
 
-    const heroImage = isEurope
-        ? EUROPE_IMAGE
-        : destination.image;
+    // Kapak görseli adayları: yönetici panelinde seçilen kapak, yoksa/açılmazsa
+    // bu yerin en yeni yazısının görseli, o da yoksa üst bölgenin kapağı.
+    // Böylece bundan sonra eklenecek her alt bölge de fotoğraflı bir kapakla açılır.
+    const heroCandidates = [
+        ...(isEurope ? [EUROPE_IMAGE, EUROPE_FALLBACK_IMAGE] : [destination.image]),
+        ...blogs.map((blog) => blog.image),
+        parentDestination?.image,
+    ].filter((src, index, list) => src && list.indexOf(src) === index);
 
-    const handleHeroImageError = (event) => {
-        const imageElement = event.currentTarget;
+    const heroImage = heroCandidates[heroIndex];
 
-        // Aynı görsel için sonsuz hata döngüsünü önle
-        if (imageElement.dataset.fallbackApplied === 'true') {
-            imageElement.style.display = 'none';
-            return;
-        }
-
-        imageElement.dataset.fallbackApplied = 'true';
-
-        if (isEurope) {
-            imageElement.src = EUROPE_FALLBACK_IMAGE;
-        } else {
-            imageElement.style.display = 'none';
-        }
+    const handleHeroImageError = () => {
+        setHeroIndex((index) => index + 1);
     };
 
     return (
@@ -159,7 +167,7 @@ const DestinationPage = () => {
             <SEO
                 title={`${destination.name} Gezi Rehberi ve Rota Yazıları`}
                 description={destination.description || `${destination.name} gezi rehberi: gezilecek yerler, rota önerileri ve seyahat yazıları.`}
-                image={destination.image}
+                image={heroImage || destination.image}
                 path={`/destination/${destination._id}`}
                 schema={[
                     {
@@ -177,7 +185,10 @@ const DestinationPage = () => {
                         "itemListElement": [
                             { "@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": `${SITE_URL}/` },
                             { "@type": "ListItem", "position": 2, "name": "Rotalar", "item": `${SITE_URL}/destinations` },
-                            { "@type": "ListItem", "position": 3, "name": destination.name, "item": `${SITE_URL}/destination/${destination._id}` }
+                            ...(parentDestination
+                                ? [{ "@type": "ListItem", "position": 3, "name": parentDestination.name, "item": `${SITE_URL}/destination/${parentDestination._id}` }]
+                                : []),
+                            { "@type": "ListItem", "position": parentDestination ? 4 : 3, "name": destination.name, "item": `${SITE_URL}/destination/${destination._id}` }
                         ]
                     }
                 ]}
@@ -189,7 +200,7 @@ const DestinationPage = () => {
                 <div className="relative h-[65vh] min-h-[380px] bg-[#1A1918] flex items-center justify-center overflow-hidden">
                     {heroImage && (
                         <img
-                            key={`${destination._id}-${heroImage}`}
+                            key={heroImage}
                             src={heroImage}
                             alt={destination.name}
                             onError={handleHeroImageError}
@@ -200,9 +211,18 @@ const DestinationPage = () => {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1A1918] via-transparent to-transparent pointer-events-none" />
 
                     <div className="relative z-10 text-center text-white px-4 max-w-4xl space-y-4">
-                        <span className="font-mono text-xs font-bold uppercase tracking-[0.25em] text-[#A34828] bg-[#FBF9F5] px-3.5 py-1 inline-block">
-                            SEYAHAT REHBERİ
-                        </span>
+                        {parentDestination ? (
+                            <Link
+                                to={`/destination/${parentDestination._id}`}
+                                className="font-mono text-xs font-bold uppercase tracking-[0.25em] text-[#A34828] bg-[#FBF9F5] px-3.5 py-1 inline-block hover:bg-[#F4F0E8] transition-colors"
+                            >
+                                {parentDestination.name} · SEYAHAT REHBERİ
+                            </Link>
+                        ) : (
+                            <span className="font-mono text-xs font-bold uppercase tracking-[0.25em] text-[#A34828] bg-[#FBF9F5] px-3.5 py-1 inline-block">
+                                SEYAHAT REHBERİ
+                            </span>
+                        )}
 
                         <h1 className="text-5xl sm:text-7xl lg:text-8xl font-serif font-normal text-white tracking-tight">
                             {destination.name}

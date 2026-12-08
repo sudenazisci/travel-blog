@@ -41,6 +41,7 @@ const AdminDestinations = () => {
     const [destinations, setDestinations] = useState([]);
     const [form, setForm] = useState({ name: '', image: '', description: '', lat: '', lng: '', parent: '', isFeatured: false });
     const [editingId, setEditingId] = useState(null); // ID of item being edited
+    const [uploading, setUploading] = useState(false);
     const token = localStorage.getItem('token');
 
     useEffect(() => {
@@ -181,7 +182,45 @@ const AdminDestinations = () => {
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Görsel URL'si</label>
-                                <input className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-accent focus:border-accent" value={form.image} onChange={e => setForm({ ...form, image: e.target.value })} required placeholder="https://..." />
+                                <div className="flex gap-2">
+                                    <input className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-accent focus:border-accent" value={form.image} onChange={e => setForm({ ...form, image: e.target.value })} required placeholder="https://..." />
+                                    {/* Kapak fotoğrafını bilgisayardan yükle (yazı editöründeki aynı yükleme servisi) */}
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        id="destination-image-upload"
+                                        className="hidden"
+                                        onChange={async (e) => {
+                                            const file = e.target.files?.[0];
+                                            e.target.value = '';
+                                            if (!file) return;
+                                            const formData = new FormData();
+                                            formData.append('image', file);
+                                            setUploading(true);
+                                            try {
+                                                const res = await axios.post(`${API_BASE}/api/upload`, formData, {
+                                                    headers: { 'Content-Type': 'multipart/form-data' }
+                                                });
+                                                const url = res.data?.filePath || res.data?.url;
+                                                if (url) setForm(prev => ({ ...prev, image: url }));
+                                            } catch (err) {
+                                                console.error('Upload failed', err);
+                                                alert(err.response?.data?.msg || 'Resim yüklenemedi!');
+                                            } finally {
+                                                setUploading(false);
+                                            }
+                                        }}
+                                    />
+                                    <label
+                                        htmlFor="destination-image-upload"
+                                        className={`shrink-0 cursor-pointer bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2 rounded-lg text-sm transition-colors flex items-center gap-1 ${uploading ? 'opacity-60 pointer-events-none' : ''}`}
+                                    >
+                                        {uploading ? 'Yükleniyor...' : 'Yükle'}
+                                    </label>
+                                </div>
+                                {form.image && (
+                                    <img src={form.image} alt="Kapak önizleme" className="mt-2 h-28 w-full object-cover rounded-lg border border-gray-200" />
+                                )}
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Üst Kategori / Bölge (İsteğe Bağlı)</label>
