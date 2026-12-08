@@ -6,6 +6,31 @@ import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import AdminLayout from '../../components/AdminLayout';
 
+// Kısa ad (slug) veritabanında benzersiz olmak zorunda. Boş bırakılınca ya da
+// başka bir yazıyla aynı olunca kayıt "Server Error" ile reddediliyordu.
+const toSlug = (text) => String(text || '')
+    .replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase()
+    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+    .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    .slice(0, 80) || 'yazi';
+
+const getUniqueSlug = async (text, currentId) => {
+    const base = toSlug(text);
+    let taken = new Set();
+    try {
+        const res = await axios.get(`${API_BASE}/api/blogs?includeDrafts=true&fields=slug`);
+        const list = Array.isArray(res.data) ? res.data : (res.data?.blogs || []);
+        taken = new Set(list.filter(b => b && b._id !== currentId && b.slug).map(b => b.slug));
+    } catch (err) {
+        console.error('Kısa ad kontrolü yapılamadı:', err);
+    }
+    let slug = base;
+    for (let i = 2; taken.has(slug); i++) slug = `${base}-${i}`;
+    return slug;
+};
+
 const AdminPostEditor = () => {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -328,6 +353,7 @@ const AdminPostEditor = () => {
 
             const payload = {
                 ...formData,
+                slug: await getUniqueSlug(formData.slug || formData.title, id),
                 destination: finalDestinationId,
                 isDraft: targetDraftState
             };
