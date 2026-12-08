@@ -5,28 +5,40 @@ import SEO from '../components/SEO';
 import API_BASE from '../api';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { getCachedData, sharedGet, STORAGE_KEYS } from '../cache';
-import PassportPages from '../components/about/PassportPages';
-import RouteMap from '../components/about/RouteMap';
-import PostcardBack from '../components/about/PostcardBack';
-import PackingTags from '../components/about/PackingTags';
-import StartHere from '../components/about/StartHere';
+import { motion } from 'motion/react';
+import CountUp from '../components/CountUp';
+import PassportStamp from '../components/home/PassportStamp';
+
+// "25+" -> { num: 25, after: '+' }, "100K+" -> { num: 100, after: 'K+' }
+const splitStat = (raw) => {
+    const m = String(raw ?? '').match(/^(\D*)(\d+(?:[.,]\d+)?)(.*)$/);
+    if (!m) return null;
+    const num = parseFloat(m[2].replace(',', '.'));
+    return Number.isFinite(num) ? { before: m[1], num, after: m[3] } : null;
+};
+
+const StatValue = ({ value, delay }) => {
+    const parts = splitStat(value);
+    if (!parts) return <>{value}</>;
+    return (
+        <>
+            {parts.before}
+            <CountUp to={parts.num} duration={1.4} delay={delay} />
+            {parts.after}
+        </>
+    );
+};
+
+const reveal = {
+    initial: { opacity: 0, y: 28 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.25 },
+    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+};
 
 const About = () => {
     const [settings, setSettings] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [destinations, setDestinations] = useState(() => {
-        const stored = getCachedData(STORAGE_KEYS.DESTINATIONS, []);
-        return Array.isArray(stored) ? stored : [];
-    });
-
-    useEffect(() => {
-        let alive = true;
-        sharedGet(axios, `${API_BASE}/api/destinations`)
-            .then((res) => { if (alive && Array.isArray(res.data)) setDestinations(res.data); })
-            .catch(() => {});
-        return () => { alive = false; };
-    }, []);
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -91,8 +103,8 @@ Tokyo’nun neon ışıklı sokaklarından Kapadokya’nın masalsı vadilerine,
                                 </div>
                             </div>
 
-                            <div className="lg:col-span-5">
-                                <div className="border border-[#1A1918]/15 bg-[#F4F0E8] p-2.5 sm:p-3">
+                            <motion.div className="lg:col-span-5 px-2 sm:px-4" {...reveal}>
+                                <div className="taped-photo relative border border-[#1A1918]/15 bg-[#F4F0E8] p-2.5 sm:p-3 rotate-[1.5deg]">
                                     <img
                                         src="/hakkımda1.jpg"
                                         alt="Ceylan'ın seyahat günlüğü"
@@ -102,8 +114,13 @@ Tokyo’nun neon ışıklı sokaklarından Kapadokya’nın masalsı vadilerine,
                                         <span>{settings?.aboutHeroImageCaption || "LAPLAND, FİNLANDİYA"}</span>
                                         <span>{settings?.aboutHeroImageCoords || "67°55′20″ N, 26°30′16″ E"}</span>
                                     </div>
+                                    <PassportStamp
+                                        label={(settings?.aboutHeroImageCaption || 'LAPLAND, FİNLANDİYA').split(',')[0]}
+                                        className="absolute -left-4 bottom-12 sm:-left-6"
+                                        delay={0.5}
+                                    />
                                 </div>
-                            </div>
+                            </motion.div>
 
                         </div>
                     </div>
@@ -121,47 +138,45 @@ Tokyo’nun neon ışıklı sokaklarından Kapadokya’nın masalsı vadilerine,
                                 {storyTitle}
                             </h2>
 
-                            <div className="font-sans text-sm sm:text-base text-[#4A4744] font-light leading-relaxed whitespace-pre-line space-y-4">
+                            <div className="drop-cap font-sans text-sm sm:text-base text-[#4A4744] font-light leading-relaxed whitespace-pre-line space-y-4">
                                 {storyContent}
                             </div>
+
+                            <p className="font-serif italic text-xl text-[#1A1918] pt-2">— Ceylan</p>
                         </div>
 
-                        <div className="lg:col-span-5 order-2 lg:order-1">
-                            <div className="border border-[#1A1918]/15 bg-[#F4F0E8] p-2.5 sm:p-3">
+                        <motion.div className="lg:col-span-5 order-2 lg:order-1 px-2 sm:px-4" {...reveal}>
+                            <div className="taped-photo relative border border-[#1A1918]/15 bg-[#F4F0E8] p-2.5 sm:p-3 -rotate-[1.2deg]">
                                 <img
                                     src="/hakkımda2.jpg"
                                     alt="Ceylan'ın seyahat hikâyesi"
                                     className="w-full h-auto max-h-[600px] object-contain object-center"
                                 />
                             </div>
-                        </div>
+                        </motion.div>
                     </div>
                 </section>
 
-                {/* Stats */}
-                <section className="bg-[#F4F0E8] border-b border-[#1A1918]/15">
-                    <div className="max-w-5xl mx-auto px-4 sm:px-8 lg:px-12">
-                        <div className="grid grid-cols-2 md:grid-cols-4 text-center divide-[#1A1918]/15 md:divide-x">
+                {/* Stats: biniş kartı gibi krem şerit */}
+                <section className="py-10 sm:py-14 px-4 sm:px-8 lg:px-12">
+                    <div className="ticket-band max-w-5xl mx-auto">
+                        <div className="grid grid-cols-2 md:grid-cols-4 text-center">
                             {[
                                 [statCountries, settings?.aboutStatsCountriesLabel || 'Keşfedilen Ülke'],
                                 [statCities, settings?.aboutStatsCitiesLabel || 'Şehir Rehberi'],
                                 [statCommunity, settings?.aboutStatsCommunityLabel || 'Gezgin Topluluğu'],
                                 [statGuides, settings?.aboutStatsGuidesLabel || 'Fotoğraf & İpucu'],
-                            ].map(([value, label]) => (
-                                <div key={label} className="py-6 sm:py-8 px-2">
-                                    <span className="block font-serif text-3xl sm:text-4xl text-[#A34828] leading-none mb-2 tabular-nums">{value}</span>
+                            ].map(([value, label], i) => (
+                                <div key={label} className={`py-5 sm:py-7 px-2 ${i % 2 ? 'border-l' : ''} ${i === 2 ? 'md:border-l' : ''} ${i > 1 ? 'border-t md:border-t-0' : ''} border-dashed border-[#1A1918]/20`}>
+                                    <span className="block font-serif text-3xl sm:text-4xl text-[#A34828] leading-none mb-2 tabular-nums whitespace-nowrap">
+                                        <StatValue value={value} delay={i * 0.12} />
+                                    </span>
                                     <span className="font-mono text-[9px] sm:text-[10px] uppercase text-[#4A4744] tracking-[0.2em]">{label}</span>
                                 </div>
                             ))}
                         </div>
                     </div>
                 </section>
-
-                <PassportPages destinations={destinations} />
-                <RouteMap destinations={destinations} />
-                <PostcardBack />
-                <PackingTags />
-                <StartHere />
             </main>
 
             <Footer />
