@@ -19,6 +19,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* "hidden" body'yi kaydırma kabı yapıp yapışkan menüyü bozuyordu; "clip" taşmayı yine keser */
+  @supports (overflow: clip) {
+    html,
+    body {
+      overflow-x: clip;
+    }
+  }
+
   body {
     font-family: var(--font-body);
     @apply bg-[#FBF9F5] text-[#2D2B29] antialiased selection:bg-[#A34828]/15 selection:text-[#1A1918];
@@ -677,7 +685,7 @@ body * {
   background: rgba(251, 249, 245, 0.9);
   border: 2px solid #A34828;
   outline: 1px solid rgba(163, 72, 40, 0.55);
-  outline-offset: -5px;
+  outline-offset: -4px;
   border-radius: 3px;
   text-transform: uppercase;
   line-height: 1.15;
@@ -824,3 +832,99 @@ body * {
     animation: none;
   }
 }
+
+/* ==================================================
+   ÜST MENÜ
+   ================================================== */
+
+/* Bağlantı altı çizgisi: üzerine gelince soldan sağa çizilir */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: #A34828;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link:hover::after,
+.nav-link.is-active::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Hamburger: üç çizgi X'e dönüşür */
+.burger-lines {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 14px;
+}
+
+.burger-lines > span {
+  position: absolute;
+  left: 0;
+  height: 1.75px;
+  width: 100%;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, width 0.3s ease;
+}
+
+.burger-lines > span:nth-child(1) { top: 0; }
+.burger-lines > span:nth-child(2) { top: 6px; width: 70%; left: auto; right: 0; }
+.burger-lines > span:nth-child(3) { top: 12px; }
+
+.burger:hover .burger-lines > span:nth-child(2) { width: 100%; }
+
+.burger.is-open .burger-lines > span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.burger.is-open .burger-lines > span:nth-child(2) { opacity: 0; }
+.burger.is-open .burger-lines > span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .nav-link::after,
+  .burger-lines > span {
+    transition: none !important;
+  }
+}
+
+/* Şehir paneli: biniş kartı */
+.nav-ticket {
+  background: #FBF9F5;
+  border: 1px solid rgba(26, 25, 24, 0.15);
+  box-shadow: 0 26px 44px -26px rgba(26, 25, 24, 0.6);
+}
+
+.nav-ticket::before,
+.nav-ticket::after {
+  content: '';
+  position: absolute;
+  top: 34px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #FBF9F5;
+  border: 1px solid rgba(26, 25, 24, 0.15);
+}
+
+.nav-ticket::before { left: -7px; clip-path: inset(0 0 0 50%); }
+.nav-ticket::after { right: -7px; clip-path: inset(0 50% 0 0); }
+
+
+
+/* Menü kurdelesi: kitap ayracı (altı çentikli) */
+.ribbon { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 12px), 0 100%); }
+
+/* Uçak postası şeridi */
+.airmail { background: repeating-linear-gradient(135deg, #A34828 0 10px, #F4F0E8 10px 16px, #1A1918 16px 26px, #F4F0E8 26px 32px); opacity: .85; }
+/* Pul kenarlı arama düğmesi */
+.stamp-btn { background: #FBF9F5; outline: 2px dotted rgba(163,72,40,.55); outline-offset: -4px; box-shadow: 0 0 0 1px rgba(163,72,40,.25); }

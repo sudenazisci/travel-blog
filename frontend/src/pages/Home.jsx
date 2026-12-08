@@ -184,6 +184,8 @@ const Home = () => {
                     }
                 ]}
             />
+            {/* Menü bu kutunun içinde yapışkan: duyuru panosu geçilince sayfayla birlikte yukarı kayar, aşağı inmez */}
+            <div className="relative">
             <Navbar />
 
             {/* Hero Cover Story Slider */}
@@ -193,6 +195,7 @@ const Home = () => {
 
             {/* Kalkış tablosu: duyuru */}
             <SplitFlapBoard text={settings?.announcement || 'Vietnam ve Tayland seyahat rehberi çok yakında'} />
+            </div>
 
             {/* Main Body */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
