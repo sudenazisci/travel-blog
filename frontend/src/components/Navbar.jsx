@@ -19,6 +19,7 @@ const Navbar = () => {
     const [isHidden, setIsHidden] = useState(false);
     const [openMobileRegion, setOpenMobileRegion] = useState(null);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [hoverKey, setHoverKey] = useState(null);
     const [searchText, setSearchText] = useState('');
     const searchInputRef = useRef(null);
     const reduceMotion = useReducedMotion();
@@ -190,7 +191,7 @@ const Navbar = () => {
         <>
             {/* Masaüstü menüsü. Deneme için üç stil: ?dnav=a (krem, varsayılan), ?dnav=b (gece), ?dnav=c (ortada logo) */}
             {(() => {
-                const v = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].includes(dnav) ? dnav : 'g';
+                const v = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'].includes(dnav) ? dnav : 'k';
                 const dark = v === 'b' || v === 'f';
                 const ink = v === 'f' ? 'text-[#FBF9F5]/85' : dark ? 'text-[#F4F0E8]' : 'text-[#1A1918]';
                 const accent = v === 'f' ? 'hover:text-[#1A1918]' : dark ? 'hover:text-[#C9A24B]' : 'hover:text-[#A34828]';
@@ -276,6 +277,109 @@ const Navbar = () => {
                 const shell = dark
                     ? `bg-[#1A1918] ${isScrolled ? 'shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8)]' : ''}`
                     : `${isScrolled ? 'bg-[#FBF9F5]/90 backdrop-blur-md shadow-[0_10px_30px_-22px_rgba(26,25,24,0.5)]' : 'bg-[#FBF9F5]'}`;
+
+                if (v === 'j') {
+                    // Uçak postası: sayfa renginde bant, altında kiremit-mürekkep çapraz zarf şeridi, sağda pul gibi kenarlı arama
+                    return (
+                        <header className={`hidden lg:block sticky top-0 z-50 transition-all duration-300 bg-[#F4F0E8] ${isScrolled ? 'shadow-[0_10px_24px_-20px_rgba(26,25,24,0.6)]' : ''}`}>
+                            <div className="max-w-7xl mx-auto px-6 xl:px-8 h-[66px] flex items-center justify-between gap-5" ref={dropdownRef}>
+                                {logo('h-[42px]')}
+                                <nav aria-label="Ana menü" className="flex items-center gap-3.5 xl:gap-6">
+                                    {regionMenuItems.map(regionItem)}
+                                    <Link to="/destinations" className={`hidden xl:flex ${linkCls(isActive('/destinations'))}`}>Tüm Rotalar</Link>
+                                </nav>
+                                <div className="flex items-center gap-4 xl:gap-5 shrink-0">
+                                    <Link to="/about" className={linkCls(isActive('/about'))}>Hakkımda</Link>
+                                    <Link to="/contact" className={linkCls(isActive('/contact'))}>İletişim</Link>
+                                    <button onClick={() => setIsSearchOpen(s => !s)} aria-label={isSearchOpen ? 'Aramayı kapat' : 'Yazılarda ara'}
+                                        className="stamp-btn w-10 h-10 flex items-center justify-center text-[#A34828] hover:text-[#1A1918] transition-colors">
+                                        {isSearchOpen ? <X size={14} strokeWidth={1.8} /> : <Search size={14} strokeWidth={1.8} />}
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="airmail h-[5px]" aria-hidden="true" />
+                        </header>
+                    );
+                }
+
+                if (v === 'k') {
+                    // Kayan kapsül: bölgeler kum renkli bir rayda, üzerine gelince kiremit kapsül kayarak o bölgeye geçer
+                    const pill = (key, label, opts) => {
+                        const on = hoverKey === key || (!hoverKey && opts.active);
+                        const inner = (
+                            <span className="relative z-10 flex items-center gap-1">{label}{opts.chev}</span>
+                        );
+                        const cls = `relative flex items-center h-8 px-3 xl:px-4 rounded-full font-sans text-[10px] xl:text-[10.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-colors duration-200 ${on ? 'text-[#FBF9F5]' : 'text-[#3A3632]'}`;
+                        const bg = on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-[#A34828]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />;
+                        return opts.to
+                            ? <Link key={key} to={opts.to} className={cls} onMouseEnter={() => setHoverKey(key)}>{bg}{inner}</Link>
+                            : <button key={key} onClick={opts.onClick} className={cls} onMouseEnter={() => setHoverKey(key)}>{bg}{inner}</button>;
+                    };
+                    const activeRegion = regionMenuItems.find(r => r._id && location.pathname.includes(r._id));
+                    return (
+                        <header className={`hidden lg:block sticky top-0 z-50 transition-all duration-300 bg-[#F4F0E8] ${isScrolled ? 'shadow-[0_10px_24px_-20px_rgba(26,25,24,0.6)]' : ''}`}>
+                            <div className="max-w-7xl mx-auto px-6 xl:px-8 h-[68px] flex items-center justify-between gap-4" ref={dropdownRef}>
+                                {logo('h-[42px]')}
+                                <nav aria-label="Ana menü" className="flex items-center p-1 rounded-full bg-[#E8DFCF] shadow-[inset_0_1px_2px_rgba(26,25,24,0.08)]" onMouseLeave={() => { setHoverKey(null); }}>
+                                    {regionMenuItems.map(region => {
+                                        if (!region._id) return null;
+                                        const kids = getChildren(region._id);
+                                        const isOpen = openRegionId === region._id;
+                                        return (
+                                            <div key={region._id} className="relative" onMouseEnter={() => setOpenRegionId(region._id)} onMouseLeave={() => setOpenRegionId(null)}>
+                                                {pill(region._id, region.name, {
+                                                    active: activeRegion?._id === region._id,
+                                                    onClick: () => { setOpenRegionId(null); navigate(`/destination/${region._id}`); },
+                                                    chev: kids.length > 0 ? <ChevronDown size={10} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} /> : null,
+                                                })}
+                                                {regionItem(region)?.props?.children?.[1]}
+                                            </div>
+                                        );
+                                    })}
+                                    <div className="hidden xl:block">{pill('all', 'Tüm Rotalar', { to: '/destinations', active: isActive('/destinations') })}</div>
+                                </nav>
+                                <div className="flex items-center gap-4 shrink-0">
+                                    <Link to="/about" className={linkCls(isActive('/about'))}>Hakkımda</Link>
+                                    <Link to="/contact" className={linkCls(isActive('/contact'))}>İletişim</Link>
+                                    {searchBtn}
+                                </div>
+                            </div>
+                        </header>
+                    );
+                }
+
+                if (v === 'l') {
+                    // Gazete sayfası: koyu kum zemin, büyük harf yerine kitap yazısı gibi bağlantılar, aralarda küçük noktalar
+                    const serif = (on) => `nav-link flex items-center gap-1 py-1 text-[15px] xl:text-[16px] whitespace-nowrap transition-colors ${on ? 'is-active text-[#A34828]' : 'text-[#2A2724] hover:text-[#A34828]'}`;
+                    const dot = <span aria-hidden="true" className="w-1 h-1 rounded-full bg-[#A34828]/50" />;
+                    return (
+                        <header className={`hidden lg:block sticky top-0 z-50 transition-all duration-300 bg-[#ECE4D6] border-b border-[#1A1918]/20`}>
+                            <div className="max-w-7xl mx-auto px-6 xl:px-8 h-[64px] flex items-center justify-between gap-5" ref={dropdownRef}>
+                                {logo('h-[42px]')}
+                                <nav aria-label="Ana menü" className="flex items-center gap-3 xl:gap-4">
+                                    {regionMenuItems.map((r, i) => {
+                                        if (!r._id) return null;
+                                        const el = regionItem(r);
+                                        const btn = el.props.children[0];
+                                        const styled = React.cloneElement(btn, { className: serif(location.pathname.includes(r._id)) }, r.name.charAt(0) + r.name.slice(1).toLocaleLowerCase('tr-TR'), btn.props.children[1]);
+                                        return (
+                                            <React.Fragment key={r._id}>
+                                                {i > 0 && dot}
+                                                {React.cloneElement(el, {}, styled, el.props.children[1])}
+                                            </React.Fragment>
+                                        );
+                                    })}
+                                </nav>
+                                <div className="flex items-center gap-4 xl:gap-5 shrink-0">
+                                    <Link to="/destinations" className={`hidden xl:flex ${serif(isActive('/destinations'))}`}>Tüm rotalar</Link>
+                                    <Link to="/about" className={serif(isActive('/about'))}>Hakkımda</Link>
+                                    <Link to="/contact" className={serif(isActive('/contact'))}>İletişim</Link>
+                                    {searchBtn}
+                                </div>
+                            </div>
+                        </header>
+                    );
+                }
 
                 if (v === 'g') {
                     // Kum sekmeler: kum tonu bant, seçili/üzerine gelinen bağlantı sayfa rengindeki bir sekmeye dönüşüp aşağıdaki sayfayla birleşir
