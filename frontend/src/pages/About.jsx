@@ -5,11 +5,28 @@ import SEO from '../components/SEO';
 import API_BASE from '../api';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { getCachedData, sharedGet, STORAGE_KEYS } from '../cache';
+import PassportPages from '../components/about/PassportPages';
+import RouteMap from '../components/about/RouteMap';
+import PostcardBack from '../components/about/PostcardBack';
+import PackingTags from '../components/about/PackingTags';
+import StartHere from '../components/about/StartHere';
 
 const About = () => {
     const [settings, setSettings] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [destinations, setDestinations] = useState(() => {
+        const stored = getCachedData(STORAGE_KEYS.DESTINATIONS, []);
+        return Array.isArray(stored) ? stored : [];
+    });
+
+    useEffect(() => {
+        let alive = true;
+        sharedGet(axios, `${API_BASE}/api/destinations`)
+            .then((res) => { if (alive && Array.isArray(res.data)) setDestinations(res.data); })
+            .catch(() => {});
+        return () => { alive = false; };
+    }, []);
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -122,28 +139,29 @@ Tokyo’nun neon ışıklı sokaklarından Kapadokya’nın masalsı vadilerine,
                 </section>
 
                 {/* Stats */}
-                <section className="py-14 bg-[#1A1918] text-[#FBF9F5]">
-                    <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center font-mono">
-                            <div>
-                                <span className="block font-serif text-4xl text-[#A34828] mb-1">{statCountries}</span>
-                                <span className="text-[10px] uppercase text-[#FBF9F5]/60 tracking-widest">{settings?.aboutStatsCountriesLabel || 'Keşfedilen Ülke'}</span>
-                            </div>
-                            <div>
-                                <span className="block font-serif text-4xl text-[#A34828] mb-1">{statCities}</span>
-                                <span className="text-[10px] uppercase text-[#FBF9F5]/60 tracking-widest">{settings?.aboutStatsCitiesLabel || 'Şehir Rehberi'}</span>
-                            </div>
-                            <div>
-                                <span className="block font-serif text-4xl text-[#A34828] mb-1">{statCommunity}</span>
-                                <span className="text-[10px] uppercase text-[#FBF9F5]/60 tracking-widest">{settings?.aboutStatsCommunityLabel || 'Gezgin Topluluğu'}</span>
-                            </div>
-                            <div>
-                                <span className="block font-serif text-4xl text-[#A34828] mb-1">{statGuides}</span>
-                                <span className="text-[10px] uppercase text-[#FBF9F5]/60 tracking-widest">{settings?.aboutStatsGuidesLabel || 'Fotoğraf & İpucu'}</span>
-                            </div>
+                <section className="bg-[#F4F0E8] border-b border-[#1A1918]/15">
+                    <div className="max-w-5xl mx-auto px-4 sm:px-8 lg:px-12">
+                        <div className="grid grid-cols-2 md:grid-cols-4 text-center divide-[#1A1918]/15 md:divide-x">
+                            {[
+                                [statCountries, settings?.aboutStatsCountriesLabel || 'Keşfedilen Ülke'],
+                                [statCities, settings?.aboutStatsCitiesLabel || 'Şehir Rehberi'],
+                                [statCommunity, settings?.aboutStatsCommunityLabel || 'Gezgin Topluluğu'],
+                                [statGuides, settings?.aboutStatsGuidesLabel || 'Fotoğraf & İpucu'],
+                            ].map(([value, label]) => (
+                                <div key={label} className="py-6 sm:py-8 px-2">
+                                    <span className="block font-serif text-3xl sm:text-4xl text-[#A34828] leading-none mb-2 tabular-nums">{value}</span>
+                                    <span className="font-mono text-[9px] sm:text-[10px] uppercase text-[#4A4744] tracking-[0.2em]">{label}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </section>
+
+                <PassportPages destinations={destinations} />
+                <RouteMap destinations={destinations} />
+                <PostcardBack />
+                <PackingTags />
+                <StartHere />
             </main>
 
             <Footer />

@@ -928,3 +928,245 @@ body * {
 .airmail { background: repeating-linear-gradient(135deg, #A34828 0 10px, #F4F0E8 10px 16px, #1A1918 16px 26px, #F4F0E8 26px 32px); opacity: .85; }
 /* Pul kenarlı arama düğmesi */
 .stamp-btn { background: #FBF9F5; outline: 2px dotted rgba(163,72,40,.55); outline-offset: -4px; box-shadow: 0 0 0 1px rgba(163,72,40,.25); }
+
+/* ==================================================
+   HAKKIMDA — PASAPORT, ROTA, KARTPOSTAL, BAGAJ
+   ================================================== */
+
+/* Pasaportun açık iki sayfası */
+.passport-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  max-width: 1080px;
+  margin: 0 auto;
+  border: 1px solid rgba(26, 25, 24, 0.18);
+  border-radius: 6px;
+  background: #3B4A3F;
+  padding: 6px;
+  box-shadow: 0 24px 40px -28px rgba(26, 25, 24, 0.6);
+}
+
+@media (min-width: 768px) {
+  .passport-spread { grid-template-columns: 1fr 1fr; }
+}
+
+.passport-page {
+  position: relative;
+  padding: 18px 18px 26px;
+  border-radius: 3px;
+  background-color: #F3EDE0;
+  background-image:
+    repeating-radial-gradient(circle at 50% 120%, rgba(140, 109, 83, 0.09) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(115deg, rgba(47, 74, 107, 0.045) 0 1px, transparent 1px 13px);
+  min-height: 260px;
+}
+
+@media (min-width: 768px) {
+  .passport-page { padding: 24px 32px 34px; }
+  .passport-page:first-child { border-radius: 3px 0 0 3px; box-shadow: inset -18px 0 22px -18px rgba(26, 25, 24, 0.35); }
+  .passport-page--right { border-radius: 0 3px 3px 0; box-shadow: inset 18px 0 22px -18px rgba(26, 25, 24, 0.35); }
+}
+
+@media (max-width: 767px) {
+  .passport-page--right { margin-top: 6px; }
+}
+
+.visa-stamp {
+  --ink: #A34828;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 104px;
+  padding: 7px 10px 6px;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  text-transform: uppercase;
+  line-height: 1.1;
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.visa-stamp:hover { opacity: 1; transform: scale(1.06); }
+
+.visa-stamp--rect { border-radius: 3px; outline: 1px solid var(--ink); outline-offset: -5px; }
+.visa-stamp--double { border-style: double; border-width: 4px; border-radius: 2px; }
+.visa-stamp--round { width: 104px; height: 104px; min-width: 0; padding: 0 8px; border-radius: 50%; outline: 1px dashed var(--ink); outline-offset: -7px; }
+.visa-stamp--oval { min-width: 120px; padding: 10px 16px; border-radius: 50%; }
+
+.visa-stamp-top { font-size: 7px; font-weight: 700; letter-spacing: 0.2em; opacity: 0.85; }
+.visa-stamp-name { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-align: center; max-width: 100%; overflow-wrap: anywhere; }
+.visa-stamp-code { font-size: 15px; font-weight: 700; letter-spacing: 0.3em; padding-left: 0.3em; border-top: 1px solid currentColor; padding-top: 1px; }
+
+/* Rota haritası: eski kâğıt tonunda */
+.route-map .leaflet-tile-pane { filter: sepia(0.6) saturate(0.55) contrast(0.95) brightness(1.04); }
+.route-map .leaflet-container { background: #EDE6D6; font-family: inherit; }
+.route-pin-wrap { background: none; border: 0; }
+.route-pin {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 2px;
+  border-radius: 50%;
+  background: #A34828;
+  border: 2px solid #FBF9F5;
+  box-shadow: 0 0 0 1px rgba(163, 72, 40, 0.6), 0 2px 5px rgba(26, 25, 24, 0.35);
+  cursor: pointer;
+}
+.route-pin .pin-ring { bottom: -3px; }
+.route-line { animation: routeDraw 2.4s ease-out both; }
+@keyframes routeDraw { from { opacity: 0; } to { opacity: 0.8; } }
+.leaflet-tooltip.route-tooltip {
+  background: #1A1918;
+  color: #FBF9F5;
+  border: 0;
+  border-radius: 2px;
+  padding: 2px 8px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+.leaflet-tooltip.route-tooltip::before { border-top-color: #1A1918; }
+
+/* Kartpostalın arkası */
+.postcard-back {
+  position: relative;
+  padding: 26px 22px;
+  background-color: #FFFDF8;
+  background-image: radial-gradient(ellipse at 10% 0%, rgba(163, 72, 40, 0.05), transparent 55%);
+  border: 1px solid rgba(26, 25, 24, 0.14);
+  box-shadow: 0 30px 50px -36px rgba(26, 25, 24, 0.6), 0 2px 0 rgba(26, 25, 24, 0.04);
+}
+@media (min-width: 768px) { .postcard-back { padding: 40px 44px; } }
+
+.postcard-line { padding-bottom: 8px; border-bottom: 1px dotted rgba(26, 25, 24, 0.2); }
+.address-line { padding-bottom: 6px; border-bottom: 1px solid rgba(26, 25, 24, 0.35); }
+
+.perforated-stamp {
+  position: relative;
+  padding: 6px;
+  background: radial-gradient(circle at center, transparent 3px, #FFFDF8 3.4px) -4.5px -4.5px / 9px 9px;
+  transform: rotate(3deg);
+  filter: drop-shadow(0 2px 3px rgba(26, 25, 24, 0.22));
+}
+.postmark { color: rgba(47, 74, 107, 0.7); transform: rotate(-10deg); pointer-events: none; }
+
+/* Bagaj etiketleri */
+.luggage-tag-wrap { position: relative; padding-top: 26px; transform-origin: 50% 0; }
+.luggage-tag-wrap::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 34px;
+  background: #8C6D53;
+}
+.luggage-tag {
+  position: relative;
+  height: 100%;
+  padding: 22px 14px 16px;
+  background: #F4F0E8;
+  border: 1px solid rgba(26, 25, 24, 0.16);
+  clip-path: polygon(18% 0, 82% 0, 100% 12%, 100% 100%, 0 100%, 0 12%);
+}
+.luggage-tag::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #FBF9F5;
+  box-shadow: inset 0 0 0 2px #8C6D53;
+}
+@media (min-width: 640px) { .luggage-tag { padding: 26px 20px 20px; } }
+
+/* ==================================================
+   İLETİŞİM — MEKTUP
+   ================================================== */
+
+.airmail-envelope {
+  position: relative;
+  padding: 10px;
+  background: repeating-linear-gradient(135deg, #A34828 0 14px, #FBF9F5 14px 22px, #2F4A6B 22px 36px, #FBF9F5 36px 44px);
+  box-shadow: 0 30px 50px -34px rgba(26, 25, 24, 0.6);
+}
+
+.letter-paper {
+  position: relative;
+  background-color: #FFFDF8;
+  background-image: radial-gradient(ellipse at 90% 0%, rgba(163, 72, 40, 0.05), transparent 55%);
+  padding: 22px 18px 26px;
+}
+@media (min-width: 640px) { .letter-paper { padding: 34px 40px 36px; } }
+
+.letter-lines {
+  width: 100%;
+  resize: vertical;
+  min-height: 210px;
+  border: 0;
+  outline: none;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(47, 74, 107, 0.22) 31px, rgba(47, 74, 107, 0.22) 32px);
+  background-size: 100% 32px;
+  background-attachment: local;
+  line-height: 32px;
+  padding: 0 2px;
+  font-size: 17px;
+  font-style: italic;
+  color: #1A1918;
+}
+
+.letter-input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(26, 25, 24, 0.35);
+  background: transparent;
+  outline: none;
+  padding: 4px 2px 6px;
+  font-size: 17px;
+  font-style: italic;
+  color: #1A1918;
+  transition: border-color 0.2s ease;
+}
+
+.letter-lines::placeholder,
+.letter-input::placeholder { color: #A8A29A; }
+.letter-input:focus { border-bottom-color: #A34828; }
+
+.wax-seal {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  color: #FBF9F5;
+  background: radial-gradient(circle at 35% 30%, #C25E3A, #A34828 55%, #7E331A 100%);
+  box-shadow: 0 0 0 4px rgba(163, 72, 40, 0.25), 0 8px 16px -6px rgba(126, 51, 26, 0.7), inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.wax-seal::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(251, 249, 245, 0.55);
+}
+.wax-seal:hover:not(:disabled) { transform: rotate(-8deg) scale(1.05); }
+.wax-seal:disabled { cursor: wait; opacity: 0.85; }
+
+@media (prefers-reduced-motion: reduce) {
+  .route-line { animation: none; }
+}

@@ -4,6 +4,7 @@ import SEO from '../components/SEO';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import axios from 'axios';
+import LetterForm from '../components/contact/LetterForm';
 import { ArrowUpRight, Copy, Check, Mail, Instagram, Youtube, Handshake } from 'lucide-react';
 
 const Contact = () => {
@@ -204,6 +205,8 @@ const Contact = () => {
                     </div>
 
                 </div>
+
+                <LetterForm />
 
             </main>
 
