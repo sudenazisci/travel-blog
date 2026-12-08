@@ -923,3 +923,6 @@ body * {
 
 /* Menü kurdelesi: kitap ayracı (altı çentikli) */
 .ribbon { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 12px), 0 100%); }
+
+/* Gece menüsünde altın alt çizgi */
+.nav-link-gold::after { background: #C9A24B; }
