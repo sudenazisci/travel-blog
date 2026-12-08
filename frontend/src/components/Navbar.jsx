@@ -190,7 +190,7 @@ const Navbar = () => {
         <>
             {/* Masaüstü menüsü. Deneme için üç stil: ?dnav=a (krem, varsayılan), ?dnav=b (gece), ?dnav=c (ortada logo) */}
             {(() => {
-                const v = ['a', 'b', 'c', 'd', 'e', 'f'].includes(dnav) ? dnav : 'd';
+                const v = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].includes(dnav) ? dnav : 'g';
                 const dark = v === 'b' || v === 'f';
                 const ink = v === 'f' ? 'text-[#FBF9F5]/85' : dark ? 'text-[#F4F0E8]' : 'text-[#1A1918]';
                 const accent = v === 'f' ? 'hover:text-[#1A1918]' : dark ? 'hover:text-[#C9A24B]' : 'hover:text-[#A34828]';
@@ -276,6 +276,87 @@ const Navbar = () => {
                 const shell = dark
                     ? `bg-[#1A1918] ${isScrolled ? 'shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8)]' : ''}`
                     : `${isScrolled ? 'bg-[#FBF9F5]/90 backdrop-blur-md shadow-[0_10px_30px_-22px_rgba(26,25,24,0.5)]' : 'bg-[#FBF9F5]'}`;
+
+                if (v === 'g') {
+                    // Kum sekmeler: kum tonu bant, seçili/üzerine gelinen bağlantı sayfa rengindeki bir sekmeye dönüşüp aşağıdaki sayfayla birleşir
+                    const tab = (on) => `tab-link flex items-center gap-1 h-full px-3 xl:px-4 font-sans text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-colors ${on ? 'is-on text-[#A34828]' : 'text-[#3A3632] hover:text-[#A34828]'}`;
+                    const tabRegion = (region) => {
+                        const el = regionItem(region);
+                        return el;
+                    };
+                    return (
+                        <header className="hidden lg:block sticky top-0 z-50 bg-[#E9E1D2] shadow-[inset_0_-1px_0_rgba(26,25,24,0.08)]">
+                            <div className="max-w-7xl mx-auto pl-6 xl:pl-8 pr-4 h-[60px] flex items-stretch justify-between gap-4" ref={dropdownRef}>
+                                <div className="flex items-center">{logo('h-[40px]')}</div>
+                                <nav aria-label="Ana menü" className="tab-row flex items-stretch">
+                                    {regionMenuItems.map(tabRegion)}
+                                    <Link to="/destinations" className={`hidden xl:flex ${tab(isActive('/destinations'))}`}>Tüm Rotalar</Link>
+                                </nav>
+                                <div className="tab-row flex items-stretch">
+                                    <Link to="/about" className={tab(isActive('/about'))}>Hakkımda</Link>
+                                    <Link to="/contact" className={tab(isActive('/contact'))}>İletişim</Link>
+                                    <div className="flex items-center pl-2">{searchBtn}</div>
+                                </div>
+                            </div>
+                        </header>
+                    );
+                }
+
+                if (v === 'h') {
+                    // Sayfayla bir bütün: zemin sayfanın kendi rengi, sağda Hakkımda/İletişim/Ara tek bir kapsülde, altta kiremitten altına geçen ince çizgi
+                    return (
+                        <header className={`hidden lg:block sticky top-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-[#F4F0E8]/92 backdrop-blur-md' : 'bg-[#F4F0E8]'}`}>
+                            <div className="max-w-7xl mx-auto px-6 xl:px-8 h-[70px] flex items-center justify-between gap-5" ref={dropdownRef}>
+                                {logo('h-[44px]')}
+                                <nav aria-label="Ana menü" className="flex items-center gap-3.5 xl:gap-6">
+                                    {regionMenuItems.map(regionItem)}
+                                    <Link to="/destinations" className={`hidden xl:flex ${linkCls(isActive('/destinations'))}`}>Tüm Rotalar</Link>
+                                </nav>
+                                <div className="flex items-center h-10 rounded-full border border-[#1A1918]/15 bg-[#EDE6D9] pl-4 pr-1 gap-3 xl:gap-4 shrink-0">
+                                    <Link to="/about" className={linkCls(isActive('/about'))}>Hakkımda</Link>
+                                    <span className="w-px h-3 bg-[#1A1918]/20" aria-hidden="true" />
+                                    <Link to="/contact" className={linkCls(isActive('/contact'))}>İletişim</Link>
+                                    <button onClick={() => setIsSearchOpen(s => !s)} aria-label={isSearchOpen ? 'Aramayı kapat' : 'Yazılarda ara'}
+                                        className="w-8 h-8 rounded-full bg-[#A34828] text-[#FBF9F5] flex items-center justify-center hover:bg-[#1A1918] transition-colors">
+                                        {isSearchOpen ? <X size={13} strokeWidth={1.8} /> : <Search size={13} strokeWidth={1.8} />}
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="h-[2px] bg-gradient-to-r from-[#A34828]/0 via-[#A34828]/60 to-[#C9A24B]/0" />
+                        </header>
+                    );
+                }
+
+                if (v === 'i') {
+                    // İki katlı ince: üstte koyu kum şerit (Hakkımda, İletişim, sosyal), altta sayfa renginde ana menü
+                    return (
+                        <header className={`hidden lg:block sticky top-0 z-50 transition-all duration-300 ${isScrolled ? 'shadow-[0_10px_24px_-20px_rgba(26,25,24,0.6)]' : ''}`}>
+                            <div className="bg-[#E3D8C4]">
+                                <div className="max-w-7xl mx-auto px-6 xl:px-8 h-[30px] flex items-center justify-between font-sans text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#5A524A]">
+                                    <span className="flex items-center gap-2"><span className="text-[#A34828]">✦</span> Bir gezginin defterinden</span>
+                                    <div className="flex items-center gap-5">
+                                        <Link to="/about" className={`hover:text-[#A34828] transition-colors ${isActive('/about') ? 'text-[#A34828]' : ''}`}>Hakkımda</Link>
+                                        <Link to="/contact" className={`hover:text-[#A34828] transition-colors ${isActive('/contact') ? 'text-[#A34828]' : ''}`}>İletişim</Link>
+                                        <span className="w-px h-3 bg-[#1A1918]/20" aria-hidden="true" />
+                                        <a href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-[#A34828]"><Instagram size={13} /></a>
+                                        <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="hover:text-[#A34828]"><Youtube size={14} /></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className={`${isScrolled ? 'bg-[#F4F0E8]/92 backdrop-blur-md' : 'bg-[#F4F0E8]'} border-b border-[#1A1918]/10`}>
+                                <div className="max-w-7xl mx-auto px-6 xl:px-8 h-[60px] flex items-center justify-between gap-6" ref={dropdownRef}>
+                                    {logo('h-[42px]')}
+                                    <nav aria-label="Ana menü" className="flex items-center gap-4 xl:gap-6">
+                                        {regionMenuItems.map(regionItem)}
+                                        {star}
+                                        <Link to="/destinations" className={linkCls(isActive('/destinations'))}>Tüm Rotalar</Link>
+                                    </nav>
+                                    {searchBtn}
+                                </div>
+                            </div>
+                        </header>
+                    );
+                }
 
                 if (v === 'd') {
                     // Biniş kartı: menünün tamamı koçanlı bir bilet

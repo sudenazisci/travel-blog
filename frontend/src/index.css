@@ -951,3 +951,13 @@ body * {
 }
 .route-stop:hover .route-dot, .route-dot.is-on { background: #A34828; transform: scale(1.35); }
 .route-plane { position: absolute; right: -10px; top: 50%; transform: translateY(-50%) rotate(45deg); z-index: 1; background: #FBF9F5; }
+
+/* Kum sekmeler: seçili bağlantı sayfa rengindeki sekmeye dönüşür */
+.tab-row > .relative > button, .tab-row > a.tab-link { position: relative; }
+.tab-row > .relative { display: flex; align-items: stretch; }
+.tab-row > .relative > button { height: 100%; padding: 0 14px; border-radius: 10px 10px 0 0; margin-top: 10px; height: calc(100% - 10px); transition: background-color .25s, color .25s; }
+.tab-row > .relative > button::after { display: none; }
+.tab-row > .relative > button:hover, .tab-row > .relative > button.is-active,
+.tab-link:hover, .tab-link.is-on { background: #F4F0E8; }
+.tab-link { border-radius: 10px 10px 0 0; margin-top: 10px; height: calc(100% - 10px) !important; }
+.tab-row > .relative > .nav-ticket { top: 100%; margin-top: 0; }
