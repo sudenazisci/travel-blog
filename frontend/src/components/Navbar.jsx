@@ -251,6 +251,7 @@ const Navbar = () => {
                                 <Link to="/destinations" className={`hidden xl:flex ${linkCls(isActive('/destinations'))}`}>Tüm Rotalar</Link>
                             </nav>
                             <div className="flex items-center gap-4 xl:gap-5 shrink-0">
+                                <Link to="/" className={linkCls(isActive('/'))}>Ana Sayfa</Link>
                                 <Link to="/about" className={linkCls(isActive('/about'))}>Hakkımda</Link>
                                 <Link to="/contact" className={linkCls(isActive('/contact'))}>İletişim</Link>
                                 <button onClick={() => setIsSearchOpen(s => !s)} aria-label={isSearchOpen ? 'Aramayı kapat' : 'Yazılarda ara'}
